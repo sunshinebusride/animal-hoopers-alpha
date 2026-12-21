@@ -4142,7 +4142,7 @@ async function grab(j,b){const st=pkState(j),q=PKS[j];
  
  picked.add(j);savePk();
  const g=q.t==="coins"?{coins:q.v}:q.t==="coach"?{coach:q.v}:{pack:q.v};
- try{if(window.HDX_GRANT)await window.HDX_GRANT(g,"Hoop Mountain: "+pkName(q))}catch(e){}
+ try{if(window.HDX_GRANT)await window.HDX_GRANT(g,"Hoop Mountain: "+pkName(q),{pk:j})}catch(e){}
  b.classList.add("pop");const sp=el("div",{className:"hspark"});sp.style.left=b.style.left;sp.style.bottom=b.style.bottom;map.append(sp);
  toast("+ "+pkName(q)+(q.t==="pack"?" (in My Collection)":""));
  setTimeout(()=>{const r=document.getElementById("hm"),y=r.scrollTop;sp.remove();layout();r.scrollTop=y;},650);
@@ -4528,7 +4528,12 @@ try{const cl=window.claude&&await claude.use("db");if(cl){db=cl.collection("acco
   if(s.exists)st=Object.assign(FRESH(),JSON.parse(JSON.stringify(s.data())));else{try{await db.set(JSON.parse(JSON.stringify(st)))}catch(e){}}}}catch(e){db=null}
 if(!db){const l=lget();if(l)st=Object.assign(FRESH(),l)}
 st=JSON.parse(JSON.stringify(st));st.packs=st.packs||{};st.cards=st.cards||[];
-if(st.email==="god@heaven.tv"&&!st.ledger.some(x=>x.id==="grant-god-14dec")){st.ledger.push({id:"grant-god-14dec",kind:"grant",amount:10000,verified:true,note:"Top-up for God, 14 Dec",at:new Date().toISOString()});setTimeout(()=>{try{saveNow();showAcct()}catch(e){}},0);} /* Sam, 14 Dec: +10,000 coins */if(st.email==="god@heaven.tv"&&!st.ledger.some(x=>x.id==="grant-god-coach-21dec")){st.coach=st.coach||{};for(const k of ["energy","trap","scout","charge","staydown","neck"])st.coach[k]=(st.coach[k]||0)+5;st.ledger.push({id:"grant-god-coach-21dec",kind:"grant",amount:0,verified:true,note:"5 of every coach card for God, 21 Dec",at:new Date().toISOString()});setTimeout(()=>{try{saveNow();showAcct();render()}catch(e){}},0);} /* Sam, 21 Dec */if(st.email==="god@heaven.tv"&&!st.ledger.some(x=>x.id==="grant-god-exotic-21dec")){st.coach=st.coach||{};for(const k of ["goaltend","cheap","bombs"])st.coach[k]=(st.coach[k]||0)+5;st.ledger.push({id:"grant-god-exotic-21dec",kind:"grant",amount:0,verified:true,note:"5 of each exotic coach card for God, 21 Dec",at:new Date().toISOString()});setTimeout(()=>{try{saveNow();showAcct();render()}catch(e){}},0);}st.cards.forEach(r=>{if(r.card==="murray_highshelf")r.card="doug_cascadia"});st.cards=st.cards.filter(r=>!["sidewinder_sid","maximus_skyhammer","brickhouse_winston","sir_spindleton_swatt","riccardo_floorburn","rufus_whistlebait","bruno_crumbcarrier","leopold"].includes(r.card)); /* 18 Dec: deleted by Sam */ /* Doug Cascadia replaced Murray Highshelf, 13 Dec */
+/* 21 Dec (alpha): when the hosted alpha provides HOOP_ECON, coins, packs, coach cards and card mints live on the server. */
+const SRV=window.HOOP_ECON||null,PROF=WHO==="god"?"god":"main";
+const srvRec=m=>({id:m.id,card:m.card,stars:m.stars,boosted:!!m.boosted,frame:m.frame||undefined,at:m.at});
+function srvApply(s){if(!s)return;st.ledger=[{id:"server",kind:"grant",amount:+s.balance||0,verified:true,note:"Server balance"}];st.packs=s.packs||{};st.coach=s.coach||{};st.offer=s.offer||{};st.cards=(s.cards||[]).map(srvRec)}
+if(SRV){try{srvApply((await SRV.call("state",{prof:PROF})).state)}catch(e){msg="Couldn't reach the game server: "+((e&&e.message)||e)}}
+if(!SRV&&st.email==="god@heaven.tv"&&!st.ledger.some(x=>x.id==="grant-god-14dec")){st.ledger.push({id:"grant-god-14dec",kind:"grant",amount:10000,verified:true,note:"Top-up for God, 14 Dec",at:new Date().toISOString()});setTimeout(()=>{try{saveNow();showAcct()}catch(e){}},0);} /* Sam, 14 Dec: +10,000 coins */if(!SRV&&st.email==="god@heaven.tv"&&!st.ledger.some(x=>x.id==="grant-god-coach-21dec")){st.coach=st.coach||{};for(const k of ["energy","trap","scout","charge","staydown","neck"])st.coach[k]=(st.coach[k]||0)+5;st.ledger.push({id:"grant-god-coach-21dec",kind:"grant",amount:0,verified:true,note:"5 of every coach card for God, 21 Dec",at:new Date().toISOString()});setTimeout(()=>{try{saveNow();showAcct();render()}catch(e){}},0);} /* Sam, 21 Dec */if(!SRV&&st.email==="god@heaven.tv"&&!st.ledger.some(x=>x.id==="grant-god-exotic-21dec")){st.coach=st.coach||{};for(const k of ["goaltend","cheap","bombs"])st.coach[k]=(st.coach[k]||0)+5;st.ledger.push({id:"grant-god-exotic-21dec",kind:"grant",amount:0,verified:true,note:"5 of each exotic coach card for God, 21 Dec",at:new Date().toISOString()});setTimeout(()=>{try{saveNow();showAcct();render()}catch(e){}},0);}st.cards.forEach(r=>{if(r.card==="murray_highshelf")r.card="doug_cascadia"});st.cards=st.cards.filter(r=>!["sidewinder_sid","maximus_skyhammer","brickhouse_winston","sir_spindleton_swatt","riccardo_floorburn","rufus_whistlebait","bruno_crumbcarrier","leopold"].includes(r.card)); /* 18 Dec: deleted by Sam */ /* Doug Cascadia replaced Murray Highshelf, 13 Dec */
 let saveErr="";
 async function saveNow(){lset();saveErr="";if(!db)return true;try{await Promise.race([db.set(JSON.parse(JSON.stringify(st))),new Promise((_,j)=>setTimeout(()=>j(new Error("save timed out")),8000))]);return true}catch(e){saveErr=(e&&e.message)||String(e);return false}}
 const balance=()=>st.ledger.filter(x=>x.verified).reduce((t,x)=>t+(+x.amount||0),0);
@@ -4547,7 +4552,7 @@ if(!st.cards.length&&st.packs.bronze_starter){view="packs";msg=(WHO==="rookie"?"
  const b=document.createElement("button");b.type="button";b.id="aswitch";b.textContent=WHO==="god"?"PLAY AS ROOKIE":"BACK TO GOD";b.onclick=()=>go(WHO==="god"?"rookie":"god");row.appendChild(b);
  if(WHO==="rookie"){const r=document.createElement("button");r.type="button";r.id="arestart";r.textContent="START OVER";
   r.onclick=async()=>{if(!r.classList.contains("arm")){r.classList.add("arm");r.textContent="TAP AGAIN: WIPE ROOKIE?";clearTimeout(r._t);r._t=setTimeout(()=>{r.classList.remove("arm");r.textContent="START OVER"},3500);return}
-   r.disabled=true;st=ROOKIE();try{for(const k of ["hm_cleared_v3_rookie","hm_pick_v14_rookie","hm_pick_v15_rookie"])localStorage.removeItem(k)}catch(e){}
+   r.disabled=true;if(SRV){try{await SRV.call("reset",{prof:PROF})}catch(e){}}st=ROOKIE();try{for(const k of ["hm_cleared_v3_rookie","hm_pick_v14_rookie","hm_pick_v15_rookie"])localStorage.removeItem(k)}catch(e){}
    await saveNow();location.reload()};row.appendChild(r)}})();
 // ---- minting ----
 const B32="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -4624,7 +4629,7 @@ function burst(){const d=el("bdlg"),cv=el("bcv"),W=innerWidth,H=innerHeight,dpr=
  return{done,release(info){const c=info.boosted?Object.assign({},BCFG.b,{pal:FPAL[info.frame]||FPAL.cosmic}):BCFG[info.stars]||BCFG[1];rel={cfg:c,boost:!!info.boosted}},abort(){aborted=true;fin()}}}
 el("bdlg").addEventListener("cancel",e=>e.preventDefault());
 async function openPack(key){
- if(busy||!(st.packs[key]>0))return;const P0=PACKS[key];if(P0&&P0.pick)return pickPack(key);busy=true;const P=PACKS[key],pool=cards.filter(c=>c.tier===P.tier),n=P.count||1;const rpool=cards.filter(c=>c.tier==="Rare"),epool=cards.filter(c=>c.tier==="Epic"),starSlot=Math.random()*n|0;msg="";
+ if(busy||!(st.packs[key]>0))return;const P0=PACKS[key];if(P0&&P0.pick)return pickPack(key);if(SRV)return srvOpen(key);busy=true;const P=PACKS[key],pool=cards.filter(c=>c.tier===P.tier),n=P.count||1;const rpool=cards.filter(c=>c.tier==="Rare"),epool=cards.filter(c=>c.tier==="Epic"),starSlot=Math.random()*n|0;msg="";
  const bp=burst();const recs=[];
  try{const hand=P.ladder&&n===3?baseHand():null;for(let i=0;i<n;i++){const card=P.util?(()=>{const t=wpick(UTW),pl=cards.filter(c=>c.tier===t);return pl[Math.random()*pl.length|0]})():hand?hand[i]:P.ladder?baseDraw():(P.star&&i===starSlot?(Math.random()<P.star.epic?epool[Math.random()*epool.length|0]:rpool[Math.random()*rpool.length|0]):P.rare&&Math.random()<P.rare?rpool[Math.random()*rpool.length|0]:pool[Math.random()*pool.length|0]);recs.push(await mint(card,P.force,boostOdds(key)))}}catch(e){bp.abort();el("bdlg").close();msg=(e&&e.message)||"Could not open the pack.";busy=false;render();return}
  st.packs[key]--;if(st.packs[key]<=0)delete st.packs[key];recs.forEach(r=>st.cards.push(r));achOpen();
@@ -4633,6 +4638,13 @@ async function openPack(key){
  bp.release(best);const sv=saveNow();await bp.done;el("bdlg").close();reveal(recs);render();
  const ok=await sv;if(!ok){msg="Opened, but only saved on this device ("+saveErr+").";render()}
  busy=false}
+
+async function srvOpen(key){busy=true;msg="";const bp=burst();let r;
+ try{r=await SRV.call("open",{prof:PROF,pack:key})}catch(e){bp.abort();el("bdlg").close();msg=(e&&e.message)||"Could not open the pack.";busy=false;render();return}
+ srvApply(r.state);achOpen();const recs=(r.cards||[]).map(srvRec);
+ if(r.coach&&r.coach.length)msg="Coach cards added: "+r.coach.map(k=>COACH[k]?COACH[k].name:k).join(" and ")+". Play them from the coach bar in a game.";
+ const best=recs.slice().sort((a,b)=>(b.boosted?1e3:0)+(b.stars||1)-((a.boosted?1e3:0)+(a.stars||1)))[0];
+ bp.release(best);const sv=saveNow();await bp.done;el("bdlg").close();reveal(recs);render();await sv;busy=false;render()}
 
 // ---- my stats: the official record, written by the game when a match ends ----
 const SK=["pts","fgm","fga","tpm","tpa","reb","oreb","ast","stl","blk","tov"];
@@ -4701,8 +4713,9 @@ const achDone=a=>a[3]()>=achNeed(a);
 const achReady=()=>{const A=st.ach||ACH0();let n=0;for(const [,L] of ACH)for(const a of L)if(achDone(a)&&!A.claimed[a[0]])n++;return n};
 const rwTxt=r=>r.coins?r.coins.toLocaleString("en-US")+" COINS":(PACKS[r.pack]?PACKS[r.pack].name.toUpperCase():"PACK");
 async function claimAch(a){const A=st.ach=st.ach||ACH0();if(busy||A.claimed[a[0]]||!achDone(a))return;busy=true;const at=new Date().toISOString(),r=a[5];
- if(r.coins)st.ledger.push({id:"ach-"+a[0],kind:"grant",amount:r.coins,verified:true,note:"Achievement: "+a[1],at});
- if(r.pack)st.packs[r.pack]=(st.packs[r.pack]||0)+1;
+ if(SRV){try{srvApply((await SRV.call("claim_ach",{prof:PROF,id:a[0]})).state)}catch(e){if(!/already/i.test(String(e&&e.message))){rmsg="Could not claim: "+((e&&e.message)||e);busy=false;render();return}}}
+ else{if(r.coins)st.ledger.push({id:"ach-"+a[0],kind:"grant",amount:r.coins,verified:true,note:"Achievement: "+a[1],at});
+ if(r.pack)st.packs[r.pack]=(st.packs[r.pack]||0)+1}
  A.claimed[a[0]]=at;rmsg="Claimed "+a[1]+": "+rwTxt(r)+(r.pack?". Open it under Unopened Packs.":".");
  const ok=await saveNow();if(!ok)rmsg+=" (only saved on this device: "+saveErr+")";showAcct();busy=false;render()}
 (function(){const c=document.createElement("style");c.textContent=`#cgrid.tbx{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%;height:auto!important;max-height:none!important;overflow:visible!important;padding:2px 2px 10px} #cgrid.tbx .tbh{margin:0 0 4px;font-size:13px;opacity:.8} #cgrid.tbx .tbr{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid #000;border-radius:10px;background:#14203a;box-shadow:0 0 0 2px #4fd1ff55;min-width:0} #cgrid.tbx .tbr.none{opacity:.45;filter:grayscale(.7)} #cgrid.tbx .tbi{flex:0 0 44px;height:44px;background:url(ico/abil.webp) no-repeat;background-size:1200% 3000%;image-rendering:pixelated} #cgrid.tbx .tbt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px} #cgrid.tbx .tbt b{font-size:14px;letter-spacing:.04em} #cgrid.tbx .tbt small{font-size:12px;opacity:.85;line-height:1.3} #cgrid.tbx .tbr.exo{background:linear-gradient(160deg,#3a2160,#1d1433);box-shadow:0 0 0 2px #c58cff,0 0 12px 2px #b06bff88} #cgrid.tbx .tbr.exo.none{box-shadow:0 0 0 2px #c58cff55} #cgrid.tbx .tbx-tag{margin-left:8px;font:italic 800 10px/1 var(--body,inherit);color:#1d1433;background:linear-gradient(90deg,#ffd428,#c58cff);border-radius:6px;padding:2px 5px;vertical-align:middle} #cgrid.tbx .tbn{flex:0 0 auto;font:italic 800 18px/1 var(--body,inherit);color:#ffd428} #cgrid.ach{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4871,6 +4884,7 @@ function dupList(){const by={};st.cards.forEach(r=>{if(byId[r.card])(by[r.card]=
  for(const k in by){const a=by[k].slice().sort((x,y)=>cval(y)-cval(x)||String(x.at).localeCompare(String(y.at)));a.slice(1).forEach(r=>{if(!r.boosted&&(r.stars||1)<=1)out.push(r)})}
  return out.sort((a,b)=>T0.indexOf(byId[b.card].tier)-T0.indexOf(byId[a.card].tier)||byId[a.card].name.localeCompare(byId[b.card].name))}
 async function sellCards(list){if(busy||!list.length)return;busy=true;const ids=new Set(list.map(r=>r.id)),now=new Date().toISOString();
+ if(SRV){try{const r=await SRV.call("sell",{prof:PROF,ids:[...ids]});srvApply(r.state);msg="Sold "+list.length+" duplicate"+(list.length>1?"s":"")+" for "+(r.coins||0)+" coins."}catch(e){msg="Could not sell: "+((e&&e.message)||e)}busy=false;showAcct();render();return}
  st.cards=st.cards.filter(r=>!ids.has(r.id));
  st.ledger.push({id:"sell-"+Date.now().toString(36),kind:"sale",amount:list.length*SELL,verified:true,note:"Sold "+list.length+" duplicate card"+(list.length>1?"s":""),at:now});
  if(reg){for(const r of list){try{const d=await reg.doc(r.id).get();if(d.exists){const m=d.data();await reg.doc(r.id).set(Object.assign({},m,{owner:"market",history:[...(m.history||[]),{kind:"sold",from:st.email,amount:SELL,at:now}]}))}}catch(e){}}}
@@ -4929,6 +4943,7 @@ function render0(){
 function drawReset(){const d=el("cdev");d.innerHTML="";const rb=document.createElement("button");rb.textContent=armed?"TAP AGAIN: WIPE CARDS, STATS, NEW STARTER PACK":"RESET GOD (DEV)";if(armed)rb.style.cssText="border-color:#ff5a5a;color:#ffb0b0";rb.onclick=async()=>{if(busy)return;if(!armed){armed=true;render();clearTimeout(armT);armT=setTimeout(()=>{armed=false;render()},5000);return}clearTimeout(armT);armed=false;busy=true;rb.disabled=true;rb.textContent="RESETTING...";await resetGod();busy=false;render()};d.appendChild(rb)}
 let armed=false,armT=0;
 async function resetGod(){
+ if(SRV){try{const r=await SRV.call("reset",{prof:PROF});st=FRESH();srvApply(r.state);filt="All";view="packs";msg="God reset: new Starter Pack ready."}catch(e){msg="Reset failed: "+((e&&e.message)||e)}await saveNow();showAcct();return}
  const ids=new Set(st.cards.map(r=>r.id));
  if(reg){try{const q=await reg.get();q.forEach&&q.forEach(x=>{if(x&&x.id)ids.add(x.id)})}catch(e){}
   for(const id of ids){try{await reg.doc(id).delete()}catch(e){}}}
@@ -4958,7 +4973,7 @@ function reveal(rs){rs=Array.isArray(rs)?rs:[rs];const b=el("odbody");b.innerHTM
 el("odx").onclick=()=>el("odlg").close();
 const gm=el("game"),co=el("coll");new MutationObserver(()=>{co.hidden=!gm.hidden}).observe(gm,{attributes:true,attributeFilter:["hidden"]});co.hidden=!gm.hidden;
 /* Sam, 14 Dec: one boosted White Lightning for God (one-time gift; stars roll as normal) */
-if(st.email==="god@heaven.tv"&&!(st.gifts||[]).includes("wl-boost-14dec")){try{const r=await mint(byId.white_lightning,{boosted:true});r.gift="Sam, 14 Dec";st.cards.push(r);st.gifts=(st.gifts||[]).concat("wl-boost-14dec");await saveNow()}catch(e){console.warn("gift",e)}}
+if(!SRV&&st.email==="god@heaven.tv"&&!(st.gifts||[]).includes("wl-boost-14dec")){try{const r=await mint(byId.white_lightning,{boosted:true});r.gift="Sam, 14 Dec";st.cards.push(r);st.gifts=(st.gifts||[]).concat("wl-boost-14dec");await saveNow()}catch(e){console.warn("gift",e)}}
 render();
 
 
@@ -4966,7 +4981,8 @@ render();
 function pickPack(key){
  const P=PACKS[key],{of,take}=P.pick;st.offer=st.offer||{};
  let ids=st.offer[key];
- if(!ids||ids.length!==of||ids.some(id=>!byId[id])){
+ if(SRV&&!(ids&&ids.length===of)){busy=true;SRV.call("offer",{prof:PROF,pack:key}).then(r=>{srvApply(r.state);busy=false;if(r.state.offer&&r.state.offer[key])pickPack(key);else{msg="Could not make an offer for this pack.";render()}}).catch(e=>{busy=false;msg=(e&&e.message)||"Could not open the pack.";render()});return}
+ if(!SRV&&(!ids||ids.length!==of||ids.some(id=>!byId[id]))){
   const owned=new Set(st.cards.map(r=>r.card)),pool=cards.filter(c=>c.tier===P.tier),sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
   ids=[...sh(pool.filter(c=>!owned.has(c.id))),...sh(pool.filter(c=>owned.has(c.id)))].slice(0,of).map(c=>c.id);
   st.offer[key]=ids;saveNow()}
@@ -4979,19 +4995,22 @@ function pickPack(key){
    row.querySelectorAll("button.pc").forEach((x,k)=>x.setAttribute("aria-pressed",sel.has(ids[k])));ok.disabled=sel.size!==take};row.appendChild(b)}
  dlg.onclose=()=>{busy=false;render()};el("pkx").onclick=()=>dlg.close();
  let taking=false;ok.onclick=async()=>{if(sel.size!==take||taking)return;taking=true;ok.disabled=true;const recs=[];
+  if(SRV){try{const r=await SRV.call("take",{prof:PROF,pack:key,ids:ids.filter(id=>sel.has(id))});srvApply(r.state);(r.cards||[]).forEach(m=>recs.push(srvRec(m)))}catch(e){msg=(e&&e.message)||"Could not open the pack.";dlg.close();taking=false;render();return}
+   achOpen();dlg.close()}else{
   try{for(const id of ids)if(sel.has(id))recs.push(await mint(byId[id],null,boostOdds(key)))}catch(e){msg=(e&&e.message)||"Could not open the pack.";dlg.close();taking=false;render();return}
-  st.packs[key]--;if(st.packs[key]<=0)delete st.packs[key];delete st.offer[key];recs.forEach(r=>st.cards.push(r));achOpen();dlg.close();
+  st.packs[key]--;if(st.packs[key]<=0)delete st.packs[key];delete st.offer[key];recs.forEach(r=>st.cards.push(r));achOpen();dlg.close()}
   const sv=saveNow();reveal(recs);render();const done=await sv;if(!done){msg="Opened, but only saved on this device ("+saveErr+").";render()}taking=false};
  busy=true;dlg.showModal()}
 // ---- coach cards: defensive abilities used from the in-game controls ----
 /* Hoop Mountain pickups (13 Dec): grant coins, a coach card or an unopened pack */
-window.HDX_GRANT=async(g,note)=>{const at=new Date().toISOString();
+window.HDX_GRANT=async(g,note,src)=>{const at=new Date().toISOString();
+ if(SRV){if(!src||src.pk==null)return false;try{srvApply((await SRV.call("claim_pickup",{prof:PROF,id:src.pk})).state)}catch(e){if(!/already/i.test(String(e&&e.message)))return false}try{showAcct();render();drawStore()}catch(e){}return true}
  if(g.coins)st.ledger.push({id:"hm-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:"reward",amount:+g.coins,verified:true,note:note||"Hoop Mountain pickup",at});
  if(g.coach&&COACH[g.coach]){st.coach=st.coach||{};st.coach[g.coach]=(st.coach[g.coach]||0)+1}
  if(g.pack&&PACKS[g.pack]){st.packs[g.pack]=(st.packs[g.pack]||0)+1}
  const ok=await saveNow();try{showAcct();render();drawStore()}catch(e){}return ok};
 window.HDX_COACH={defs:COACH,list(){const c=st.coach||{};return Object.keys(COACH).filter(k=>c[k]>0).map(k=>({k,n:c[k],name:COACH[k].name,img:COACH[k].img,ic:COACH[k].ic,exo:!!COACH[k].exo,txt:COACH[k].txt}))},
- use(k){const c=st.coach||{};if(!(c[k]>0))return false;c[k]--;if(c[k]<=0)delete c[k];st.coach=c;saveNow().then(()=>{try{showAcct()}catch(e){}});return true}};
+ use(k){const c=st.coach||{};if(!(c[k]>0))return false;c[k]--;if(c[k]<=0)delete c[k];st.coach=c;if(SRV){SRV.call("use_coach",{prof:PROF,key:k}).catch(()=>{});return true}saveNow().then(()=>{try{showAcct()}catch(e){}});return true}};
 // ---- pack store ----
 const STORE=[{h:"CHOOSE 1 OF 3"},...PT.map(t=>({key:"p31_"+t[0],blurb:PACKS["p31_"+t[0]].desc})),{h:"CHOOSE 3 OF 5"},...PT.map(t=>({key:"p53_"+t[0],blurb:PACKS["p53_"+t[0]].desc})),{h:"COACH KITS"},{key:"util_camp",blurb:PACKS.util_camp.desc},{key:"util_scout",blurb:PACKS.util_scout.desc},{h:"CLASSIC PACKS"},{key:"bronze_pack",blurb:"3 bronze cards, with a small chance each of an emerald (2nd tier) pull."},{key:"bronze_plus",blurb:"3 cards: one is always emerald or better, with a 3 in 10 chance it is an epic (gold). The other two may also pull emerald."}];
 let smsg="";
@@ -5001,12 +5020,15 @@ function drawStore(){const h=el("sgrid");if(!h)return;h.innerHTML="";el("smsg").
   buildPack(b.querySelector(".pkw"),P.img);if(it.key==="bronze_plus")b.querySelector(".pkw").style.filter="drop-shadow(0 0 7px #ffd24a)";b.querySelector("b").textContent=P.name;b.querySelector("small").textContent=it.blurb;b.querySelector(".price i").textContent=P.price;
   const o=b.querySelector("button");o.disabled=balance()<P.price||busy;if(balance()<P.price)o.textContent="NOT ENOUGH";
   o.onclick=async()=>{if(busy||balance()<P.price)return;busy=true;o.disabled=true;
+   if(SRV){try{srvApply((await SRV.call("buy",{prof:PROF,pack:it.key})).state);smsg="Bought "+P.name+" for "+P.price+" coins. Open it under My Collection > Unopened Packs."}catch(e){smsg="Could not buy: "+((e&&e.message)||e)}busy=false;showAcct();render();drawStore();return}
    st.ledger.push({id:"buy-"+Date.now().toString(36),kind:"purchase",amount:-P.price,verified:true,note:"Bought "+P.name,at:new Date().toISOString()});
    st.packs[it.key]=(st.packs[it.key]||0)+1;const ok=await saveNow();busy=false;
    smsg=ok?"Bought "+P.name+" for "+P.price+" coins. Open it under My Collection > Unopened Packs.":"Bought, but only saved on this device ("+saveErr+").";
    showAcct();render();drawStore()};
   h.appendChild(b)}}
 drawStore();
+/* 21 Dec: catalog for the alpha's game server (pack rules, odds, prices, rewards). Read by tools, not by players. */
+window.HDX_CAT=()=>({cards:cards.map(c=>({id:c.id,tier:c.tier,pos:c.pos})),packs:Object.fromEntries(Object.entries(PACKS).map(([k,p])=>[k,{tier:p.tier,count:p.count||1,rare:p.rare||0,star:p.star||null,ladder:!!p.ladder,force:p.force||null,pick:p.pick||null,util:p.util||null,price:p.price||null}])),odds:ODDS,boostTier:BOOST_TIER,boostKey:BOOST_KEY,boost:BOOST,utw:UTW,baseLad:BASE_LAD,baseW:BASE_W,sell:SELL,start:START_COINS,coach:Object.keys(COACH),store:STORE.filter(x=>x.key).map(x=>x.key),ach:Object.fromEntries(ACH.flatMap(([,L])=>L.map(a=>[a[0],a[5]])))});
 const _rd=render;render=function(){_rd.apply(this,arguments);try{drawStore()}catch(e){}};
 
 })();
@@ -5025,6 +5047,7 @@ const _rd=render;render=function(){_rd.apply(this,arguments);try{drawStore()}cat
   set(!!st[id]);
   h.addEventListener("click",e=>{if(e.target.closest("a,input,select")||(e.target.closest("button")&&e.target!==b))return;const f=!s.classList.contains("folded");set(f);st[id]=f;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}});}
  const go=()=>{wire("coll");wire("store")};if(document.readyState==="loading")addEventListener("DOMContentLoaded",go);else go();})();
+
 
 </script>
 <script type="text/hold">

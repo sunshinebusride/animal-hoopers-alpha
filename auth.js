@@ -34,6 +34,15 @@ function supaBackend() {
     },
     async sdDel(path) { await one(sb.from("shared_docs").delete().eq("path", path)); },
     async sdList(prefix) { return one(sb.from("shared_docs").select("path,data").like("path", prefix + "%").order("updated_at", { ascending: false }).limit(2000)); },
+    async econ(body) {
+      const { data } = await sb.auth.getSession();
+      const tok = data.session && data.session.access_token;
+      if (!tok) throw new Error("Please sign in again.");
+      const r = await fetch(CFG.url + "/functions/v1/econ", { method: "POST", headers: { Authorization: "Bearer " + tok, apikey: CFG.key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      if (!r.ok || !j) throw new Error((j && j.error) || "The game server didn't answer (" + r.status + ").");
+      return j;
+    },
   };
 }
 function mockBackend() {
@@ -57,6 +66,10 @@ function mockBackend() {
     async sdSet(uid, path, data) { const d = load(); const r = d.sd[path]; if (r && r.owner !== uid && !d.users[uid].admin) throw new Error("not owner"); d.sd[path] = { data, owner: r ? r.owner : uid }; save(d); },
     async sdDel(path) { const d = load(); delete d.sd[path]; save(d); },
     async sdList(prefix) { const d = load(); return Object.entries(d.sd).filter(([p]) => p.startsWith(prefix)).map(([path, r]) => ({ path, data: r.data })); },
+    async econ(body) {
+      const d = load(); const r = await fetch("/__mock_econ", { method: "POST", headers: { "Content-Type": "application/json", "x-uid": d.session || "" }, body: JSON.stringify(body) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || "mock econ failed"); return j;
+    },
   };
 }
 
@@ -179,6 +192,8 @@ async function main() {
   window.HDX_USER = { id: uid, email: u.email, name, admin };
   const db = makeDb(B, uid, admin);
   window.claude = Object.freeze({ use: async (n) => (n === "db" ? db : null) });
+  // Coins, packs, coach cards and card mints are decided by the game server (Edge Function 'econ').
+  window.HOOP_ECON = Object.freeze({ call: (action, params) => B.econ(Object.assign({}, params || {}, { action })) });
   document.documentElement.classList.toggle("hoop-player", !admin);
   startSync(B, uid);
 
