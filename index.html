@@ -867,8 +867,7 @@ body.playing #acts #coachbar button,#coachbar button{flex:0 0 auto;width:112px;m
   <div class="row"><button id="quit">Back to courtside</button></div>
  </div>
 </section>
-<section id="coll" aria-label="My collection"><div class="mhd"><h2 class="mt">MY COLLECTION</h2><span id="cstat"></span></div><div id="ctabs" class="row"></div><div id="cfil" class="row"></div><div id="cmsg" aria-live="polite"></div><div id="cgrid"></div><div id="cdev"></div></section><section id="crec" aria-label="My record"><div class="mhd"><h2 class="mt">MY RECORD</h2><span id="rstat"></span><button id="rectog" type="button" aria-controls="rgrid" aria-expanded="true">HIDE ▴</button></div><div id="rtabs" class="row"></div><div id="rmsg" aria-live="polite"></div><div id="rgrid"></div></section><section id="store" aria-label="Pack store"><div class="mhd"><h2 class="mt">PACK STORE</h2><span class="sb"><img src="ui/coin.png" alt="" width="16" height="16"> <b id="sbal"></b> COINS</span></div><div id="smsg" aria-live="polite"></div><div id="sgrid" class="packs"></div></section><section id="radio"><header>Radio</header><div id="lcd"><span id="song" aria-live="polite">Music off</span><div id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div id="kb" aria-hidden="true"></div><input id="vol" type="range" min="0" max="100" value="60" aria-label="Radio volume"><select id="trk" aria-label="Soundtrack"></select><div class="keys"><button id="play">Play</button><button id="skip">Next</button><button id="load-tape">Your tapes</button><button id="chip">Sound: Console</button><button id="lofi" aria-pressed="true">Lo-fi: On</button><button id="tempo">Tempo: 80%</button><button id="forget" hidden>Soundtrack</button></div><input id="tape" type="file" multiple accept="audio/*,.mid,.midi" aria-label="Choose a music file"></section><section id="duel" aria-label="Who is stronger"><div class="mhd"><h2 class="mt">WHO'S STRONGER?</h2><span id="dstat" class="sb"></span></div><p id="dhelp">Two random hoopers. Tap the one you reckon is stronger. Tap EVEN if you can't split them.</p><div id="dpair"><div class="dside" id="dl"><div class="dwin"><img id="dli" alt=""></div><div class="dinfo" id="dli2"></div></div><div id="dvs">VS</div><div class="dside" id="dr"><div class="dwin"><img id="dri" alt=""></div><div class="dinfo" id="dri2"></div></div></div><div id="dbtn"><button id="dbl" disabled>&#9664; LEFT</button><button id="dbe" disabled>EVEN</button><button id="dbr" disabled>RIGHT &#9654;</button></div><div class="row"><button id="dspin" class="go">SPIN</button></div><div id="dmsg" aria-live="polite"></div><div id="drank"><div class="rh"><b>POWER LEVEL</b><span id="drsub"></span></div><div id="dlist"></div><div id="dun"></div></div></section>
-<dialog id="bdlg"><canvas id="bcv"></canvas></dialog><dialog id="pkdlg"><h3 id="pkh"></h3><p id="pkp"></p><div id="pkrow"></div><div class="row"><button id="pkx">LATER</button><button id="pkok" class="ok" disabled>TAKE</button></div></dialog><dialog id="odlg"><div id="odbody"></div><div class="row"><button id="odx">Nice</button></div></dialog><dialog id="cdlg"><div id="cdbody"></div><div class="row"><button id="cdx">Close</button></div></dialog>
+<section id="coll" aria-label="My collection"><div class="mhd"><h2 class="mt">MY COLLECTION</h2><span id="cstat"></span></div><div id="ctabs" class="row"></div><div id="cfil" class="row"></div><div id="cmsg" aria-live="polite"></div><div id="cgrid"></div><div id="cdev"></div></section><section id="crec" aria-label="My record"><div class="mhd"><h2 class="mt">MY RECORD</h2><span id="rstat"></span><button id="rectog" type="button" aria-controls="rgrid" aria-expanded="true">HIDE ▴</button></div><div id="rtabs" class="row"></div><div id="rmsg" aria-live="polite"></div><div id="rgrid"></div></section><section id="store" aria-label="Pack store"><div class="mhd"><h2 class="mt">PACK STORE</h2><span class="sb"><img src="ui/coin.png" alt="" width="16" height="16"> <b id="sbal"></b> COINS</span></div><div id="smsg" aria-live="polite"></div><div id="sgrid" class="packs"></div></section><section id="radio"><header>Radio</header><div id="lcd"><span id="song" aria-live="polite">Music off</span><div id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div id="kb" aria-hidden="true"></div><input id="vol" type="range" min="0" max="100" value="60" aria-label="Radio volume"><select id="trk" aria-label="Soundtrack"></select><div class="keys"><button id="play">Play</button><button id="skip">Next</button><button id="load-tape">Your tapes</button><button id="chip">Sound: Console</button><button id="lofi" aria-pressed="true">Lo-fi: On</button><button id="tempo">Tempo: 80%</button><button id="forget" hidden>Soundtrack</button></div><input id="tape" type="file" multiple accept="audio/*,.mid,.midi" aria-label="Choose a music file"></section><dialog id="bdlg"><canvas id="bcv"></canvas></dialog><dialog id="pkdlg"><h3 id="pkh"></h3><p id="pkp"></p><div id="pkrow"></div><div class="row"><button id="pkx">LATER</button><button id="pkok" class="ok" disabled>TAKE</button></div></dialog><dialog id="odlg"><div id="odbody"></div><div class="row"><button id="odx">Nice</button></div></dialog><dialog id="cdlg"><div id="cdbody"></div><div class="row"><button id="cdx">Close</button></div></dialog>
 <details><summary>Demo rules and what's missing</summary><ul>
 <li>Tap a teammate with a teal name to pass; the number is the steal risk. Tap anyone else to read them.</li><li>The foul count on the scoreboard is fouls since the last basket.</li>
 <li>Passing bonus +5, +9, +12% after one, two, three passes. Steal risk 3, 8, 15, 20, 25% (4 and 6% for passes four and five with Sonny on court).</li>
@@ -3805,45 +3804,6 @@ reelBuild();courtShow(VENUES[Math.random()*VENUES.length|0],false);setup();reque
 </script>
 
 <div id="res" hidden role="dialog" aria-modal="true" aria-label="Game result"><div class="rbd"></div><div id="rfxb"></div><div class="rprop rlt vonly"><div class="a a-light_ok" style="--s:1;position:relative"></div></div><div class="rprop rlt r vonly"><div class="a a-light_ok" style="--s:1;position:relative"></div></div><div class="rprop rbn vonly"><div class="a a-banner_ok" style="--s:1;position:relative"></div></div><div class="rprop rbn r vonly"><div class="a a-banner_ok" style="--s:1;position:relative"></div></div><div class="rfl"></div><div class="rin"><div id="rplq" aria-hidden="true"></div><div class="rhero" id="rt" aria-live="assertive"></div><div id="rscore"></div><div id="rpan" hidden></div><div id="rcrowd"></div></div><div class="rscan"></div></div>
-<style>
-#duel{margin-top:22px;padding:12px 10px 14px;border:3px solid #000;box-shadow:0 0 0 3px #ffd428,0 0 0 6px #000;background:#16103a;margin-bottom:14px}
-#duel .mhd{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-bottom:8px}
-#duel h2.mt{font:400 clamp(11px,3.6vw,15px)/1.3 'Press Start 2P',monospace;color:#ffd428;text-shadow:3px 3px 0 #000;letter-spacing:.06em;text-transform:none;margin:0}
-#duel .sb{font:400 8px/1.4 'Press Start 2P',monospace;color:#bcaed6}
-#dhelp{margin:0 0 10px;font:500 12px/1.4 var(--body);color:#cfc6ea}
-#dpair{display:flex;align-items:flex-start;gap:6px;justify-content:center}
-.dside{flex:1 1 0;min-width:0;max-width:230px;display:flex;flex-direction:column;gap:6px}
-.dwin{position:relative;aspect-ratio:400/596;border:3px solid #000;background:#0a0720;overflow:hidden;box-shadow:0 0 0 2px #3a3470}
-.dwin img{display:block;width:100%;height:100%;object-fit:cover}
-.dwin.land{animation:dland .35s steps(5)}
-@keyframes dland{0%{transform:scale(1.06)}100%{transform:scale(1)}}
-.dside.won .dwin{box-shadow:0 0 0 3px #ffd428,0 0 14px 4px #ffd42899}
-#dvs{align-self:center;font:400 12px/1 'Press Start 2P',monospace;color:#ffd428;text-shadow:2px 2px 0 #000;padding:0 2px}
-.dinfo{display:flex;flex-direction:column;gap:2px;min-height:64px;font:400 7px/1.4 'Press Start 2P',monospace;color:#bcaed6;word-break:break-word}
-.dinfo b{color:#fff;font-weight:400;text-shadow:1px 1px 0 #000}
-.dinfo small{font:500 10px/1.3 var(--body);color:#ffe27a}
-#dbtn{display:flex;gap:8px;justify-content:center;margin:12px 0 8px}
-#dbtn button{flex:1 1 0;min-width:0;font:400 10px/1 'Press Start 2P',monospace;padding:14px 6px;border:3px solid #000;border-radius:0;background:#2e2b94;color:#fff;text-shadow:2px 2px 0 #000;box-shadow:0 0 0 2px #ffd428,0 4px 0 2px #000}
-#dbtn button:disabled{filter:grayscale(1) brightness(.6)}
-#duel .row{display:flex;justify-content:center}
-#duel .go{font:400 11px/1 'Press Start 2P',monospace;padding:12px 22px}
-#dmsg{min-height:18px;margin-top:8px;text-align:center;font:500 12px/1.3 var(--body);color:#ffe27a}
-#drank{margin-top:14px;border-top:2px solid #3a3470;padding-top:10px}
-#drank .rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font:400 11px/1.3 'Press Start 2P',monospace;color:#ffd428;text-shadow:2px 2px 0 #000}
-#drsub{font:400 7px/1.4 'Press Start 2P',monospace;color:#bcaed6;text-shadow:none;text-align:right}
-#dlist{position:relative;max-height:560px;overflow-y:auto;overflow-x:hidden;border:2px solid #000;background:#0a0720;scrollbar-width:thin}
-.drow{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid #1d1850;transition:transform .55s cubic-bezier(.2,.8,.2,1),background .3s}
-.drow.fl{background:#3a3010}
-.drow .rk{flex:0 0 26px;font:400 9px/1 'Press Start 2P',monospace;color:#ffd428;text-align:right}
-.drow img{flex:0 0 26px;width:26px;height:42px;object-fit:cover;object-position:50% 20%;border:2px solid #000;background:#000}
-.drow .nm{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:3px;font:400 8px/1.2 'Press Start 2P',monospace;color:#fff;text-shadow:1px 1px 0 #000}
-.drow .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.drow .nm small{font:500 10px/1 var(--body);color:#bcaed6;text-shadow:none}
-.drow .td{display:inline-block;width:8px;height:8px;margin-right:5px;border:1px solid #000}
-.drow .rt{flex:0 0 auto;text-align:right;font:400 9px/1.4 'Press Start 2P',monospace;color:#3fdcd0}
-.drow .mv{display:block;font-size:7px;color:#7bd88f}.drow .mv.dn{color:#ff7a7a}
-#dun{margin-top:8px;font:500 11px/1.4 var(--body);color:#8f86b5}
-</style>
 <script type="text/hold">
 /* ===== HOOP MOUNTAIN: 1v1 story ladder (prototype) ===== */
 (()=>{
@@ -4256,98 +4216,6 @@ window.HM_RESULT=win=>{const H=window.HM;if(!H.on)return;if(win&&H.stop===cleare
 const _odds=odds;odds=function(off,i,type){let v=_odds(off,i,type);if(window.HM.on&&off===1&&typeof v==="number")v=Math.max(3,v-Math.round(18*(1-window.HM.d)));return v};
 const _mr=moveRisk;moveRisk=function(off){let r=_mr(off);if(window.HM.on&&off===0&&typeof r==="number")r=Math.round(r*(.35+.65*window.HM.d));return r};
 window.HM_RESET=()=>{cleared=0;save();picked=new Set();savePk()};
-})();
-
-</script>
-<script type="text/hold">
-(()=>{const g=id=>document.getElementById(id);
-/* 18 Dec (Sam): every hooper with a card is in the draw, playable on court or not; names come from DEX (current names) */
-const ids=DEX.map(d=>d[0]);
-const M={};DEX.forEach(d=>M[d[0]]={n:d[1],tier:d[2],pos:d[3],st:d[4]});
-const abil=id=>{try{if(!C[id])return"";return [...(C[id].pw||"").matchAll(/(?:^|(?<=[.!?)] ))([A-Z][^:.]{1,33}):/g)].map(m=>m[1]).filter(n=>!/^\(/.test(n)).join(", ")}catch(e){return""}};
-let col=null,busy=false,cur=null,counts={},judged=0,pairs=new Set(),local=[],log=[],prevRank={};
-const KEY="hdx-duels",MINV=6;
-try{local=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){local=[]}
-const note=(a,b,w)=>{counts[a]=(counts[a]||0)+1;counts[b]=(counts[b]||0)+1;pairs.add([a,b].sort().join("|"));judged++;log.push({a,b,w})};
-
-const TC={Standard:"#c0773a",Rare:"#2fbf71",Epic:"#d9262d",Legend:"#3a6fe0",Mythic:"#7fe7ff",Feral:"#8a8a8a"};
-function strengths(){ /* Bradley-Terry with a small prior against a virtual average hooper; even counts as half a win each */
- const W={},N={},ids2=new Set(),rec={};
- const R=id=>rec[id]||(rec[id]={w:0,l:0,e:0});
- log.forEach(v=>{ids2.add(v.a);ids2.add(v.b);const k=[v.a,v.b].sort().join("|");N[k]=(N[k]||0)+1;
-  if(v.w==="a"){W[v.a]=(W[v.a]||0)+1;R(v.a).w++;R(v.b).l++}else if(v.w==="b"){W[v.b]=(W[v.b]||0)+1;R(v.b).w++;R(v.a).l++}else{W[v.a]=(W[v.a]||0)+.5;W[v.b]=(W[v.b]||0)+.5;R(v.a).e++;R(v.b).e++}});
- const L=[...ids2],p={};L.forEach(i=>p[i]=1);
- const opp={};L.forEach(i=>opp[i]=[]);Object.keys(N).forEach(k=>{const [x,y]=k.split("|");opp[x].push([y,N[k]]);opp[y].push([x,N[k]])});
- for(let it=0;it<80;it++){const q={};
-  L.forEach(i=>{let den=2*.5/(p[i]+1);opp[i].forEach(([j,n])=>den+=n/(p[i]+p[j]));q[i]=((W[i]||0)+.5)/den});
-  let g=0;L.forEach(i=>g+=Math.log(q[i]));g=Math.exp(g/L.length);L.forEach(i=>p[i]=q[i]/g)}
- return L.map(i=>({id:i,r:Math.round(1500+173.7*Math.log(p[i])),rec:rec[i]})).sort((a,b)=>b.r-a.r||(b.rec.w-a.rec.w))}
-window.POWER={};window.powerOf=id=>window.POWER[id]||1500;
-let rows={};
-function rank(first){
- const box=g("dlist"),S=strengths();
- g("drsub").textContent=S.length?S.length+" RANKED · "+judged+" VERDICTS":"";
- if(!S.length){box.innerHTML='<div style="padding:14px;text-align:center;font:500 12px/1.4 var(--body);color:#8f86b5">Judge a pair and the ranking starts here.</div>';rows={};g("dun").textContent="";return}
- if(box.firstElementChild&&!box.firstElementChild.classList.contains("drow")){box.innerHTML=""}
- const old={};Object.keys(rows).forEach(id=>old[id]=rows[id].getBoundingClientRect().top);
- S.forEach((s,i)=>{const m=M[s.id];if(!m)return;let r=rows[s.id];
-  if(!r){r=document.createElement("div");r.className="drow";r.innerHTML=`<span class="rk"></span><img alt="" data-por="${s.id}" src="${PORU(s.id)}"><span class="nm"><span>${m.n.toUpperCase()}</span><small><i class="td" style="background:${TC[m.tier]||"#888"}"></i>${m.tier} ${m.pos}</small></span><span class="rt"><small style="display:block;font:400 6px/1 'Press Start 2P',monospace;color:#8f86b5;margin-bottom:3px">PWR</small><b></b><span class="mv"></span><small></small></span>`;rows[s.id]=r}
-  const was=prevRank[s.id];
-  r.querySelector(".rk").textContent=i+1;
-  r.querySelector(".rt b").textContent=s.r;r.querySelector(".rt b").style.fontWeight=400;
-  r.querySelector(".rt small:last-child").textContent=s.rec.w+"-"+s.rec.l+(s.rec.e?"-"+s.rec.e:"");r.querySelector(".rt small:last-child").style.cssText="display:block;font:500 10px/1 var(--body);color:#bcaed6";
-  const mv=r.querySelector(".mv");
-  if(!first&&was!==undefined&&was!==i){mv.textContent=(was>i?"▲":"▼")+Math.abs(was-i);mv.className="mv"+(was>i?"":" dn");r.classList.add("fl");setTimeout(()=>{r.classList.remove("fl")},1400)}
-  else if(!first&&was===undefined){mv.textContent="NEW";mv.className="mv";r.classList.add("fl");setTimeout(()=>{r.classList.remove("fl")},1400)}
-  else if(first||was===i){}
-  box.appendChild(r)});
- S.forEach(s=>{const r=rows[s.id];if(old[s.id]!==undefined){const d=old[s.id]-r.getBoundingClientRect().top;if(d){r.style.transition="none";r.style.transform=`translateY(${d}px)`;void r.offsetWidth;r.style.transition="";r.style.transform=""}}});
- prevRank={};S.forEach((s,i)=>prevRank[s.id]=i);
- window.POWER={};S.forEach(s=>window.POWER[s.id]=s.r);
- const un=ids.filter(id=>!rows[id]);g("dun").textContent=un.length?un.length+" hoopers not judged yet: "+un.map(id=>M[id].n).join(", "):"Every hooper has been judged at least once."}
-function paint(){const lo=ids.filter(id=>(counts[id]||0)<MINV).length;g("dstat").textContent=judged+" JUDGED"+(lo?" · CATCH-UP: "+lo+" STILL PLACING":"")}
-(async()=>{try{const cl=window.claude&&await claude.use("db");if(cl){col=cl.collection("duels");const q=await col.get();q.forEach&&q.forEach(x=>{const d=x.data&&x.data();if(d&&d.a&&d.b)note(d.a,d.b,d.w)})}}catch(e){col=null}
- if(!col){local.forEach(d=>note(d.a,d.b,d.w));g("dmsg").textContent="Not saving to the cloud here. Verdicts are kept on this device only."}
- paint();rank(true)})();
-/* catch-up pass (18 Dec): while any hooper has fewer than MINV verdicts, every spin puts one of the least-judged in,
-   against a settled hooper of about the strength we'd expect (its own rating once it has a few verdicts, else its tier's average) */
-
-function est(id){const P=window.POWER||{};if((counts[id]||0)>=3&&P[id])return P[id];
- const t=M[id].tier,v=ids.filter(x=>M[x].tier===t&&P[x]&&(counts[x]||0)>=MINV).map(x=>P[x]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:1500}
-function pick(){
- const low=ids.filter(id=>(counts[id]||0)<MINV);
- if(low.length){
-  const mn=Math.min(...low.map(id=>counts[id]||0)),pool=low.filter(id=>(counts[id]||0)<=mn+1);
-  const a=pool[Math.random()*pool.length|0],e=est(a);
-  let c=ids.filter(id=>id!==a&&(counts[id]||0)>=MINV&&!pairs.has([a,id].sort().join("|")));
-  if(!c.length)c=ids.filter(id=>id!==a&&!pairs.has([a,id].sort().join("|")));
-  if(c.length){c.sort((x,y)=>Math.abs(est(x)-e)-Math.abs(est(y)-e));const b=c[Math.random()*Math.min(6,c.length)|0];return Math.random()<.5?[a,b]:[b,a]}}
- for(let t=0;t<200;t++){
-  const s1=[],s2=[];for(let k=0;k<4;k++){s1.push(ids[Math.random()*ids.length|0]);s2.push(ids[Math.random()*ids.length|0])}
-  const a=s1.sort((x,y)=>(counts[x]||0)-(counts[y]||0))[0],b=s2.sort((x,y)=>(counts[x]||0)-(counts[y]||0))[0];
-  if(a!==b&&!pairs.has([a,b].sort().join("|")))return [a,b]}
- let a=ids[Math.random()*ids.length|0],b=a;while(b===a)b=ids[Math.random()*ids.length|0];return [a,b]}
-function info(id){const m=M[id];return `<b>${m.n.toUpperCase()}</b><span>${m.tier.toUpperCase()} ${m.pos}</span><span>${["SHO","DRI","DEF","HAN","BRD"].map((k,i)=>k+" "+m.st[i]).join(" ")}</span><small>${abil(id)||"No abilities yet"}</small>`}
-function reel(imgId,final,dur){return new Promise(res=>{const img=g(imgId),win=img.parentNode;win.classList.remove("land");const t0=performance.now();let next=0;
- const f=n=>{const p=(n-t0)/dur;if(p>=1){img.src="cards/"+final+".webp";win.classList.add("land");res();return}
-  if(n>=next){img.src=PORU(ids[Math.random()*ids.length|0]);next=n+55+260*p*p}requestAnimationFrame(f)};requestAnimationFrame(f)})}
-function lock(on){["dbl","dbe","dbr"].forEach(i=>g(i).disabled=on);g("dspin").disabled=on===2}
-async function spin(){if(busy)return;busy=true;lock(true);g("dspin").disabled=true;g("dspin").textContent="SPINNING…";
- ["dli2","dri2"].forEach(i=>g(i).innerHTML="");g("dl").classList.remove("won");g("dr").classList.remove("won");
- cur=pick();await Promise.all([reel("dli",cur[0],1300),reel("dri",cur[1],1800)]);
- g("dli2").innerHTML=info(cur[0]);g("dri2").innerHTML=info(cur[1]);
- busy=false;lock(false);g("dspin").disabled=false;g("dspin").textContent="SKIP"}
-async function verdict(w){if(busy||!cur)return;busy=true;lock(true);g("dspin").disabled=true;
- const rec={a:cur[0],b:cur[1],w,at:new Date().toISOString()};
- let ok=true;
- if(col){try{await col.doc("d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set(rec)}catch(e){ok=false;g("dmsg").textContent="Couldn't save that one. Try again."}}
- else{local.push(rec);try{localStorage.setItem(KEY,JSON.stringify(local))}catch(e){}}
- if(!ok){busy=false;lock(false);g("dspin").disabled=false;return}
- note(rec.a,rec.b,w);paint();rank();
- if(w==="a")g("dl").classList.add("won");if(w==="b")g("dr").classList.add("won");
- g("dmsg").textContent=w==="even"?"Even. Saved.":"Saved: "+M[w==="a"?rec.a:rec.b].n+" is stronger.";
- await new Promise(r=>setTimeout(r,900));busy=false;spin()}
-g("dspin").onclick=spin;g("dbl").onclick=()=>verdict("a");g("dbr").onclick=()=>verdict("b");g("dbe").onclick=()=>verdict("even");
 })();
 
 </script>
