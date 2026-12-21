@@ -1,0 +1,2 @@
+/* Supabase project animal-hoopers-alpha (Sydney). The anon key is public by design; row-level security protects the data. */
+window.HOOP_CFG={url:"https://laerbkheyfvslznnauzj.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhZXJia2hleWZ2c2x6bm5hdXpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MTIxMTUsImV4cCI6MjExMzM4ODExNX0.Mrf6HzyScV5RM3u78nTvQ3GbDhBv6apVEOxscmH94ac"};
