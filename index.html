@@ -127,6 +127,18 @@ html body #reels.one .hold{display:none!important}
 html body #reels.one .reel .rl{top:auto!important;bottom:0!important;height:auto!important;aspect-ratio:auto!important;margin:0!important;align-items:flex-end!important;padding:0!important}
 html body #reels.one .reel .rl i{width:100%!important;max-width:none!important;transform:translateY(24%)!important}
 html body #rstep{margin:22px auto 10px!important;justify-content:center!important}
+/* passive abilities: purple ALWAYS ON border */
+html body.playing .tl-ab.aon{filter:drop-shadow(2px 0 0 #a45cff) drop-shadow(-2px 0 0 #a45cff) drop-shadow(0 2px 0 #a45cff) drop-shadow(0 -2px 0 #a45cff)!important;opacity:1!important}
+html body.playing .tl-ab.aon::after{content:"ALWAYS ON";position:absolute;left:50%;top:-3px;transform:translateX(-50%);padding:1px 3px 0;background:#7b2ff0;border:1px solid #000;border-radius:3px;font:400 5px/1.2 'Press Start 2P',monospace;color:#fff;white-space:nowrap;z-index:2;pointer-events:none;letter-spacing:0}
+html body.playing .tl-ab.tipon{transform:translateY(-1px)}
+/* ability description: small tooltip by the tile instead of a full-panel cover */
+html body.playing #rack{position:relative}
+html body.playing .abtip{position:absolute;z-index:6;box-sizing:border-box;padding:6px 8px;background:#120c26f7;border:2px solid #ffd24d;border-radius:6px;box-shadow:0 3px 10px #000a;font:500 10px/1.3 var(--body);color:#fff;pointer-events:auto;cursor:pointer}
+html body.playing .abtip b{font:400 7px/1.4 'Press Start 2P',monospace;color:#ffd24d}
+html body.playing .abtip em{font-style:normal;color:#c99bff;font-weight:700}
+html body.playing .abtip::before{content:"";position:absolute;left:calc(var(--ax) - 6px);width:0;height:0;border:6px solid transparent}
+html body.playing .abtip.dn::before{top:-14px;border-bottom-color:#ffd24d}
+html body.playing .abtip.up::before{bottom:-14px;border-top-color:#ffd24d}
 /* coach bar: at most two rows of tiles; any more scroll inside the bar */
 html body.playing #acts .row.hand.cgrid{max-height:calc(var(--ts,72px)*2 + 14px)!important;row-gap:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y mandatory;padding:3px 2px 0!important;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#ffd428 transparent}
 html body.playing #acts .row.hand.cgrid>button.tl{scroll-snap-align:start;scroll-margin-top:3px;margin-bottom:4px}
@@ -1054,7 +1066,10 @@ const stat=(t,i,k,n=1)=>{try{const p=G.t[t].p[i];if(!p)return;const o=p.s||(p.s=
 const ev=e=>{if(!FAST)Q.push(e);};
 const ONE=["hawk","gamble","strip","drink","snare","glass"];
 const deck=()=>shuffle(Object.keys(CARDS).filter(k=>k!=="switch").flatMap(k=>ONE.includes(k)?[k]:[k,k]));
-function draw(T){if(T.hand.length>=4)return;if(!T.deck.length)T.deck=deck();T.hand.push(T.deck.pop());}
+/* 22 Dec (Sam): abilities and cards that cannot matter in this mode are kept out of sight */
+const ABHIDE1=new Set(["Slip and Dish", "Floor General", "Extra Pass", "The Beautiful Game", "Kick Out", "Full House", "Love Thy Neighbour", "Chemistry", "Outlet Cannon", "Got It", "Go Get It", "Control Freak", "Pass Fake", "Ensemble", "Finisher", "Rush Hour", "Open Road", "Anchor", "Convoy", "Transition", "Graze", "Soul Reaper", "Wingspan"]),ABHIDE3=new Set([]),CARDHIDE1=["swing","trap","hawk","gamble","switch"],COACHHIDE1=["cheap"];
+const abHidden=n=>(SOLO?ABHIDE1:ABHIDE3).has(n),abAlways=a=>!/\bActive\b|costs \d+ energy/i.test(a.d||"");
+function draw(T){if(T.hand.length>=4)return;for(let n=0;n<40;n++){if(!T.deck.length)T.deck=deck();const k=T.deck.pop();if(SOLO&&CARDHIDE1.includes(k))continue;T.hand.push(k);return;}}
 let NP=3,SOLO=false;
 const team=ids=>({p:ids.map(id=>({c:C[id],f:0,out:false,stun:0,shook:0,streak:0,jets:2,jet:false,squawk:0,gassed:0,usedSquawk:false})),score:0,e:0,since:0,fat:0,hand:[],deck:deck()});
 const P=(t,i)=>G.t[t].p[i], alive=t=>G.t[t].p.map((_,i)=>i).filter(i=>!P(t,i).out);
@@ -3527,9 +3542,9 @@ function tilesHTML(absL,setrow,acts){
 }
 function rowHTML(i){
  const q=G.q,p=P(0,i),c=p.c,ball=q.off===0&&q.h===i&&!G.over,yours=G.phase==="you"&&!G.over&&q.off===0,flag=flagOf(i);
- const absL=pwList(c).map((a,k)=>{const [st,note]=abState(0,i,a);const ic={ready:"▶",live:"★",used:"✕",off:"·",passive:"◆"}[st];
+ const absL=pwList(c).map((a,k)=>{if(abHidden(a.n))return "";const [st,note]=abState(0,i,a);const ic={ready:"▶",live:"★",used:"✕",off:"·",passive:"◆"}[st];
   const ix=ABI[a.n],L=a.n.length,lg=L>10,fk=L<=6?10.5:L<=8?8.4:L<=10?7:(L<=16?7.4:6.6);
-  return `<button class="tl tl-ab tl-img tl-blank ${st}${ix!==undefined?(lg?" hasic lg":" hasic"):""}" data-p="${i}" data-ab="${k}" title="${(a.d||"A passive trait.").replace(/"/g,"&quot;")}${st==="passive"?"":" ("+note+")"}"${ix!==undefined?` style="--fk:${fk}"`:""}>${ix!==undefined?`<span class="aic" style="--c:${ix%12};--r:${(ix/12)|0}"></span>`:""}<span class="tnm">${a.n}</span></button>`;});
+  return `<button class="tl tl-ab tl-img tl-blank ${st}${abAlways(a)?" aon":""}${abTip&&abTip.i===i&&abTip.k===k?" tipon":""}${ix!==undefined?(lg?" hasic lg":" hasic"):""}" data-p="${i}" data-ab="${k}" title="${(a.d||"A passive trait.").replace(/"/g,"&quot;")}${st==="passive"?"":" ("+note+")"}"${ix!==undefined?` style="--fk:${fk}"`:""}>${ix!==undefined?`<span class="aic" style="--c:${ix%12};--r:${(ix/12)|0}"></span>`:""}<span class="tnm">${a.n}</span></button>`;}).filter(Boolean);
  let acts="",setrow="";
  if(yours){
   if(ball){
@@ -3553,19 +3568,32 @@ function rowHTML(i){
 }
 function renderRack(){
  const rk=$("rack"),q=G.q;
- if(rackQ!==q||rackH!==q.h){rackQ=q;rackH=q.h;abMsgs=["","",""];passMode=false;}
+ if(rackQ!==q||rackH!==q.h){rackQ=q;rackH=q.h;abMsgs=["","",""];abTip=null;passMode=false;}
  rk.className="rack"+((G.phase==="anim"||G.phase==="cpu")?" dim":"");
  $("strip").innerHTML="";
  rk.innerHTML=phaseHTML()+`<div class="rows">${(SOLO?[0]:[2,0,1]).map(rowHTML).join("")}</div>`;
+ placeAbTip();
+}
+let abTip=null;
+function placeAbTip(){ /* a small bubble under (or over) the tapped tile, inside its panel; offsets, not screen rects, because the game can be rotated */
+ if(!abTip)return;const el=$("rack").querySelector(`[data-p="${abTip.i}"][data-ab="${abTip.k}"]`);if(!el){abTip=null;return;}
+ const box=$("rack");let x=0,y=0,n=el;
+ while(n&&n!==box){x+=n.offsetLeft;y+=n.offsetTop;const op=n.offsetParent;for(let s=n.parentElement;s&&s!==op&&s!==box;s=s.parentElement){x-=s.scrollLeft;y-=s.scrollTop;}if(op&&op!==box&&box.contains(op)){x-=op.scrollLeft;y-=op.scrollTop;}n=op;if(n&&!box.contains(n)&&n!==box)break;}
+ const t=document.createElement("div");t.className="abtip";t.innerHTML=abTip.t;box.append(t);
+ const W=box.clientWidth,H=box.clientHeight,w=Math.min(210,W-8);t.style.width=w+"px";
+ const cx=x+el.offsetWidth/2,left=Math.max(4,Math.min(W-w-4,cx-w/2));t.style.left=left+"px";t.style.setProperty("--ax",(cx-left)+"px");
+ const th=t.offsetHeight,below=y+el.offsetHeight+6;
+ if(below+th<=H+18||y-th-6<0){t.style.top=below+"px";t.classList.add("dn");}else{t.style.top=(y-th-6)+"px";t.classList.add("up");}
 }
 function rackClick(e){
  const cl=e.target.closest("[data-clr]");if(cl){abMsgs[+cl.dataset.clr]="";renderRack();return;}
+ if(abTip&&!e.target.closest("[data-ab]")){abTip=null;renderRack();if(e.target.closest(".abtip"))return;}
  const el=e.target.closest("[data-sel],[data-ab],[data-shot],[data-act]");if(!el||!G||G.over)return;
  const i=+(el.dataset.p!==undefined?el.dataset.p:el.dataset.sel);
  if(el.dataset.ab!==undefined){
   const a=pwList(P(0,i).c)[+el.dataset.ab],[st]=abState(0,i,a);
   if(st==="ready"){useAb(i,a);return;}
-  abMsgs[i]=`${a.n}${a.note?" ("+a.note+")":""}: ${a.d||"A passive trait."}`;renderRack();return;}
+  const k=+el.dataset.ab;abTip=abTip&&abTip.i===i&&abTip.k===k?null:{i,k,t:`<b>${a.n}</b>${a.note?" ("+a.note+")":""}${abAlways(a)?" <em>Always on.</em>":""}<br>${a.d||"A passive trait."}`};renderRack();return;}
  if(el.dataset.shot){if(G.phase!=="you")return;passMode=false;shoot(el.dataset.shot);after();return;}
  if(el.dataset.act){if(G.phase!=="you")return;
   if(el.dataset.act==="callpass"){if(canPass(0,i)){pass(i);after();}}
@@ -3609,7 +3637,7 @@ function coachTile(name,cost,desc,ix,img,ok,fn,cnt,cls){const b=document.createE
  const ic=document.createElement("span");ic.className="aic";if(img)ic.style.cssText=`background:url(${img}) center/contain no-repeat`;
  const nm=document.createElement("span");nm.className="tnm";nm.textContent=name;b.append(ic,nm);
  if(cnt||cost){const t=document.createElement("b");t.className="tcn"+(cnt?" x":"");t.textContent=cnt?"x"+cnt:cost;b.append(t)}return b}
-function coachBar(){const C=window.HDX_COACH,L=C?C.list():[];if(!L.length||G.over)return;if(G.phase!=="pressure")COACHPICK=false;
+function coachBar(){const C=window.HDX_COACH,L=(C?C.list():[]).filter(x=>!(SOLO&&COACHHIDE1.includes(x.k)));if(!L.length||G.over)return;if(G.phase!=="pressure")COACHPICK=false;
  const bar=document.createElement("div");bar.id="coachbar";const hr=$("acts").querySelector(".row.hand"),host=hr||bar;bar.setAttribute("role","group");bar.setAttribute("aria-label","Coach cards, scroll sideways for more");
  const mkOld=(img,name,sub,n,ok,fn,cls)=>{const b=document.createElement("button");b.type="button";b.className="cch"+(cls?" "+cls:"");b.disabled=!ok;b.onclick=fn;if(img){const im=new Image();im.src=img;im.alt="";b.appendChild(im)}const sp=document.createElement("span");sp.textContent=name;const sm=document.createElement("small");sm.textContent=sub;sp.appendChild(sm);b.appendChild(sp);if(n){const c=document.createElement("b");c.textContent="x"+n;b.appendChild(c)}return b};
  const lab=document.createElement("div");lab.className="cl";lab.textContent="COACH";if(hr){hr.insertBefore(lab,hr.firstChild)}else bar.appendChild(lab);
