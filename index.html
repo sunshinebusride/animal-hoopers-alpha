@@ -1006,9 +1006,9 @@ const C={};
 ["tempus_laguna","Tempus","Tempus Laguna","G/B",5,5,6,4,3,1.1,"Inner Peace: composed in clutch time. Love Thy Self: first-action shots. Love Thy Neighbour: passes lift the catcher."],
 ["tychus_imperator","Tychus","Tychus Imperator","G",6,4,3,5,4,1.15,"Imperial Decree: active, his next shot and tip-ins get a lift. Rome Has Fallen: a big lift when trailing. Gladiator: once a game, a second wind in clutch time."],
 ["meridian","Meridian","Meridian","G/B",4,7,6,4,4,1.2,"Pounce: Drive +8% when no helper is waiting. Sibling Rivalry: The twins get +4% offence whenever both are on court, as teammates or rivals, and when guarding each other a make hypes the scorer for +8% more on their next possession only, +12% in total, with no stacking. Ursa Major: Nuke, active, uses a full energy bar, all shot types boosted for 3 turns, then cools down for 7 turns."],
-["lancelot_lockbucket","Pax","Pax Americana","G/B",5,4,4,3,4,1.05,"Two-Way: +10% steal risk on passes to his man."],
+["lancelot_lockbucket","Pax","Pax Americana","G/B",5,4,4,3,4,1.05,"Two-Way: +10% steal risk on passes to his man. Bull Market: active, makes feed makes."],
 ["lancelot_milkthistle","Lancelot","Lancelot Milkthistle","B",3,5,6,3,5,1.15,"Plate Armour: drives and posts against him are harder. Graze: off-ball possessions top up the energy. Milk It: draws fouls in the post."],
-["timothy_tugger","Timothy","Timothy Tugger","G",3,4,6,5,2,1.13,"Kick Out: threes off his pass get a lift. Stubborn: a lift after his team misses twice. Government Mule: active, his next drive can run his man over."],
+["timothy_tugger","Timothy","Timothy Tugger","G",3,4,6,5,2,1.13,"Kick Out: threes off his pass get a lift. Stubborn: a lift after he, or his team misses twice. Government Mule: active, his next drive can run his man over."],
 ["joey_bangarang","Joey","Joey Bangarang","G/B",2,6,3,4,6,1.2,"Full Throttle: +10% on second-chance shots. Grab and Go: After his defensive board he can run it to the rim. Chill: Passive, his team tires less while he is on court. Up and Under: Some drives just go in."],
 ["big_baby_gorgonzola","Baby","Big Baby Gorgonzola","G/B",5,5,3,6,3,.94,"Undercut: drive defence and rebounds. Get That Cheddar: active, steals and blocks. Cartel: threes with other Cartel hoopers around."],
 ["gravy_strongs","Gravy","Gravy Strongs","B",2,4,6,3,6,1.16,"Jackknife: blocks that flatten. Wide Load: post play and tip-ins. Convoy: teammates' buckets hype him."],
@@ -1054,9 +1054,9 @@ const C={};
 ["werner_hammerhart","Werner","Werner Hammerhart","G",4,3,4,5,3,1.19,""],
 ["wuboy_skyfire","Wuboy","Wuboy Skyfire","B",3,5,4,2,5,1.06,""],
 ["silo_constantine","Silo","Silo Constantine","G/B",3,4,5,3,4,1.2,"Crash Hard: chases down bricks. Floater: Passive, on a drive against a taller defender a decent roll pops a high arcing floater that cannot be blocked, and it costs 1 energy only when it pops."],
-["kieff_kingsley","Kieff","Kieff Kingsley","B",2,5,4,2,4,1.21,""],
+["kieff_kingsley","Kieff","Kieff Kingsley","B",2,5,4,2,4,1.21,"Anarchy: Active, rerolls all shot types to become completely random for 1 posession, uses 2 energy, cools down for 3 turns. Don't Back Down: Decent boost to post shots after 3 turns without a post up (3v3) or a back down (1v1)."],
 ["zhen_qing","Zhen Qing","Zhen Qing","B",6,5,6,5,6,1.27,""],
-["tsunami_jones","Tsunami","Tsunami Jones","G/B",1,4,3,4,4,1.22,"Into the Black: drives count half his man's Defence."],
+["tsunami_jones","Tsunami","Tsunami Jones","G/B",1,4,3,4,4,1.22,"Into the Black: drives count half his man's Defence. Immovable Object: blocks at the rim. Bottom Heavy: Passive, rebounding and post defense boost. Deep Water: active. decent 3pt boost for 3 posessions, cools down for 5 turns once successful."],
 ["flamingo_fade","Flamingo","Flamingo Fade","B",6,4,4,4,6,1.19,"Bad Shot: unbothered by a hand in the face. Face Up Game: step-backs and face-ups. Bunches: makes feed makes. Bread and Butter: mid-range lift until scouted."],
 ["majestic_tyrell","Omnium","Omnium Majestus","G/B",5,6,4,6,3,1.11,"Full House: a lift off his pass. Floor General: his passes lift the catcher. Bread and Butter: mid-range lift until scouted. Go Get It: active, the perfect lob."],
 ["abyss","Abyss","Abyss","B",5,4,6,4,6,1.29,"Abyssal Roar: active, their shots get harder. Anchor: teammates defend better. Rampage: a whistle sets him off."]
@@ -1518,7 +1518,7 @@ const AB3={ko:5,stub:15,stubNeed:2,gm:10,gmFlat:60,gmCd:5,wp:5,wpReb:.75,wpDur:3
  man:10,manHelp:8,manCd:3,ue:12,ueCd:5};
 function ab3Odds(off,i,type,jet,a,d,lp,q){const p=[],add=(n,x)=>{if(x)p.push([n,x]);};let m=0;
  if(type==="three"&&lp&&lp!==a&&hb(lp,"Kick Out"))add("Kick Out",AB3.ko);
- if((G.t[off].mr||0)>=AB3.stubNeed&&hb(a,"Stubborn"))add("Stubborn",AB3.stub);
+ if(((G.t[off].mr||0)>=AB3.stubNeed||(a.smr||0)>=AB3.stubNeed)&&hb(a,"Stubborn"))add("Stubborn",AB3.stub);
  if(type==="drive"&&a.gm)add("Government Mule",AB3.gm);
  if(type==="drive"&&a.ramon)add("Ram On",AB3.ram);
  if(a.ct>0)add("Cosmic Trance",AB3.ct*a.ct);
@@ -1559,13 +1559,17 @@ function ab4Odds(off,i,type,jet,a,d,q){const p=[],add=(n,x)=>{if(x)p.push([n,x])
  if(q.passes===0&&!q.setUsed&&q.offReb===0&&hb(a,"Early Riser"))add("Early Riser",(G.t[0].score===0&&G.t[1].score===0)?AB4.erZero:AB4.er);
  if(type!=="drive"&&a.pbk)add("Power Bank",AB4.pbk);
  if(!jet&&d&&!d.out&&(type==="post"||(q.post===i&&q.passes>0))&&hb(d,"Bottom Heavy"))m+=AB4.bhPost;
+ if(a.anar&&a.anar[type])add("Anarchy",a.anar[type]);
+ if(type==="three"&&a.dwat>0)add("Deep Water",AB5.dw);
  return{p,m};}
 function ab4Shot(off,i,type,made,used,d){const a=P(off,i);
  if(a.stmp&&type==="drive"){a.stmp=false;setCd(a,"Stampede",AB4.stmpCd);if(made&&d&&!d.out){d.shook=3;log(`Stampede: ${a.c.short} tramples ${d.c.short}.`);ev({k:"pop",text:"STAMPEDE",bad:off===1,short:true});}}
  if(hb(a,"Discipline")){a.disc=a.disc||{};a.disc[type]=made?Math.min(AB4.discMax,(a.disc[type]||0)+1):0;}
  if(a.dawn>0&&type==="three"&&made){a.dawn=0;setCd(a,"Dawn's Chorus",AB4.dawnCd);}
  if(a.sfly>0){if(made||--a.sfly<=0){a.sfly=0;setCd(a,"Superfly",AB4.sflyCd);}}
- if(a.pbk&&type!=="drive"){a.pbk=false;setCd(a,"Power Bank",AB4.pbkCd);}}
+ if(a.pbk&&type!=="drive"){a.pbk=false;setCd(a,"Power Bank",AB4.pbkCd);}
+ if(a.dwat>0&&type==="three"&&made){a.dwat=0;setCd(a,"Deep Water",AB5.dwCd);}
+ if(hb(a,"Stubborn"))a.smr=made?0:(a.smr||0)+1;}
 const ab4Reb=p=>(hb(p,"Bottom Heavy")?AB4.bhReb:1)*(p.cblue>0?AB4.cbReb:1)*(p.forg>0?AB4.forReb:1);
 const ab4Tip=a=>a.cblue>0?AB4.cbTip:0;
 function ab4TipMade(a){if(a.cblue>0){a.cblue=0;setCd(a,"Caribbean Blue",AB4.cbCd);log(`${a.c.short}: Caribbean Blue cashes in.`);}}
@@ -1575,7 +1579,9 @@ function ab4Block(off,i,type,tries){const di=defIdx(off,i),d=P(1-off,di);if(!d.o
 function ab4Tick(){for(const T of G.t)for(const p of T.p){if(p.out)continue;
  if(p.cblue>0&&--p.cblue===0)setCd(p,"Caribbean Blue",AB4.cbCd);
  if(p.forg>0&&--p.forg===0)setCd(p,"Forager",AB4.forCd);
- if(p.dawn>0&&--p.dawn===0)setCd(p,"Dawn's Chorus",AB4.dawnCd);}}
+ if(p.dawn>0&&--p.dawn===0)setCd(p,"Dawn's Chorus",AB4.dawnCd);
+ if(p.anar){p.anar=null;setCd(p,"Anarchy",AB5.anCd);}
+ if(p.dwat>0&&--p.dwat===0)setCd(p,"Deep Water",AB5.dwCd);}}
 Object.assign(A2,{
  "Stampede":{c:2,side:"off",ok:(t,i,p)=>!p.stmp,go:(t,i,p)=>{p.stmp=true;},live:p=>p.stmp?"ARMED":""},
  "Caribbean Blue":{c:4,side:"any",ok:(t,i,p)=>!(p.cblue>0),go:(t,i,p)=>{p.cblue=AB4.cbN;p.cbB=0;log(`${p.c.short} goes Caribbean Blue.`);ev({k:"pop",text:"CARIBBEAN BLUE",bad:t===1});},live:p=>p.cblue>0?"ON · "+p.cblue:""},
@@ -1594,6 +1600,17 @@ Object.assign(BUILT,{
  "Superfly":`Active, ${A2.Superfly.c} energy, on offence. His next ${AB4.sflyN} shots get +${AB4.sfly}%. A make ends it. Then ${AB4.sflyCd} possessions of cooldown.`,
  "Early Riser":`Passive. +${AB4.er}% on a shot before anything else has happened in the possession (no pass, set move or offensive board), +${AB4.erZero}% while the score is 0-0.`,
  "Power Bank":`Active, ${A2["Power Bank"].c} energy, on offence. His next jumper, post shot or three goes off the glass with +${AB4.pbk}% (better than Bank's Open, does not stack with it). ${AB4.pbkCd} possessions of cooldown.`});
+/* ---- 24 Dec Card Lab round 5 (numbers are Claude's picks, not approved) ---- */
+const AB5={anLo:-12,anHi:18,anCd:3,dw:10,dwN:3,dwCd:5};
+const AN_T=["three","jumper","drive","post"];
+Object.assign(A2,{
+ "Anarchy":{c:2,side:"off",ok:(t,i,p)=>!p.anar,go:(t,i,p)=>{const r={};for(const k of AN_T)r[k]=Math.round(AB5.anLo+Math.random()*(AB5.anHi-AB5.anLo));p.anar=r;log(`${p.c.short}: Anarchy! 3pt ${r.three>0?"+":""}${r.three}, jumper ${r.jumper>0?"+":""}${r.jumper}, drive ${r.drive>0?"+":""}${r.drive}, post ${r.post>0?"+":""}${r.post}.`);ev({k:"pop",text:"ANARCHY",bad:t===1,short:true});},live:p=>p.anar?"ROLLED":""},
+ "Deep Water":{c:2,side:"off",ok:(t,i,p)=>!(p.dwat>0),go:(t,i,p)=>{p.dwat=AB5.dwN;ev({k:"pop",text:"DEEP WATER",bad:t===1,short:true});},live:p=>p.dwat>0?"ON · "+p.dwat:""}});
+Object.assign(BUILT,{
+ "Anarchy":`Active, ${A2.Anarchy.c} energy, on offence. For this possession each of his shot types (three, jumper, drive, post) is rerolled: a random ${AB5.anLo}% to +${AB5.anHi}% each, shown in the log. Then ${AB5.anCd} possessions of cooldown.`,
+ "Deep Water":`Active, ${A2["Deep Water"].c} energy, on offence. His threes get +${AB5.dw}% for ${AB5.dwN} possessions or until one goes in. Then ${AB5.dwCd} possessions of cooldown.`,
+ "Stubborn":`Passive. After he misses ${AB3.stubNeed} shots in a row, or his team does, his shots get +${AB3.stub}% until he scores (or, for the team streak, until somebody on his team scores).`});
+
 
 function ab3Pass(off,from,to){const q=G.q,p=P(off,from);
  if(hb(p,"Love Thy Neighbour")&&cdOk(p,"Love Thy Neighbour")&&to!==from){q.ltn=q.ltn||{};q.ltn[to]=Math.min(AB3.ltnMax,(q.ltn[to]||0)+1);q.ltnBy=from;}}
@@ -2209,7 +2226,7 @@ function PORU(id){return PORM[id]||PGIF}
  document.querySelectorAll("img[data-por]").forEach(e=>{const u=PORM[e.dataset.por];if(u)e.src=u})}catch(e){console.warn("portrait atlas failed",e)}})();
 /* ability icons: name -> index in ico/abil.webp (12 columns x 30 rows, 96px cells; 160-359 = icon pack 2). Proposed assignments, not yet approved. */
 const ABI={"Rampage":147,"Abyssal Roar":118,"Anchor":27,"And One":140,"Bad Look":14,"Bad Shot":30,"Blood in the Water":67,"Bread and Butter":97,"Bull Market":116,"Bully Ball":95,"Bunches":150,"Bust Poster":12,"C'est si bon":50,"Call Hit":94,"Catch Fire":8,"Chemistry":113,"Chic Hooper":59,"Chill":86,"Control Freak":21,"Cosmic Glass":24,"Cosmic Trance":129,"Crow.":131,"Death Roll":213,"Eight Hands":134,"Eight-Legged Fadeaway":22,"Ensemble":99,"Extra Pass and The Beautiful Game":135,"Fight.":48,"First Step":9,"Floater":63,"Floor General":117,"Fly.":66,"Footwork":19,"Frenzy":2,"Full House":93,"Full Throttle":148,"Furnace":149,"Galaxy Power":137,"Ginga":144,"Glass Cleaner":154,"Go Get It":81,"Grab and Go":133,"Green Light":127,"Hardshell":11,"Hibernate":130,"Hive Collective":151,"Hold the Line":52,"Hostile Takeover":69,"Hot Head":57,"Immovable Object":75,"Imperial Decree":33,"Inner Peace":153,"Into the Black":132,"Jackknife":156,"Kick Out":214,"Long Reach":141,"Loud and Clear":26,"Martial Law":73,"Motor":101,"Move Over":106,"Multiball":152,"Negative Split":17,"No Threat":142,"Nonchalant":82,"Off the Pine":83,"Out of the Blue":25,"Outlet Cannon":114,"Plate Armour":65,"Poster or Bust":74,"Pounce":15,"Recharge":115,"Roda":47,"Rooted":37,"Safe Hands":20,"Scavenger":76,"Second Chance":92,"Short Fuse":128,"Sibling Rivalry":89,"Slip and Dish":70,"Solo":119,"Soul Reaper":0,"Stay Positive":10,"Step-Back":157,"Still Waters":212,"Stocks":138,"Stubborn":139,"Suffocating Defence":159,"Sweet Spot":31,"Sweetener":155,"To Bank or Not to Bank":1,"Too Small":143,"Toxic Glass":23,"Triple Threat":145,"Two Strides":158,"Two-Way":211,"Up and Under":182,"Waste Management":77,"Wild Child":146,"Winged Menace":136,"Wingspan":38,"Work Hard, Play Hard":72,"Jab Step":120,"Bump":121,"Pump Fake":122,"Back Down":123,"Rain Dance":124,"Crowd Favourite":125,"Encore":126,"Rampage (full energy)":147,"Crow":131,"Shifty":164,"Strider":185,"In the Fade":183,"Pump Artist":165,"Freeze Dribble":169,"Crash Hard":175,"Mine":176,"Spinner":184,"Wide Load":190,"Swallow Whole":168,"Iron Fist":189,"Air Traffic Controller":186,"Runner's High":171,"Got It":188,"Extra Pass":160,"The Beautiful Game":161,"Everywhere":162,"Hit the Jets":163,"Pass Fake":166,"Swatter":167,"Caloric Deficit":170,"Pain Barrier":172,"Hustler":173,"Blue Streak":174,"Photosynthesia":177,"Finisher":178,"Patience":179,"Face Up Game":180,"Rush Hour":181,"Stretch Big":187,"Cartel":191,"Convoy":192,"Undercut":193,"Get That Cheddar":194,"Made the List":195,"Business Is Good":196,"Anemone Slam":206,"Freight Hop":207,"Weighing of the Heart":208,"All Hands":210,"Pinch":200,"Second Bite":197,"Flare Up":198,"Flyswatter":199,"Loudmouth Anchor":201,"Technical Trouble":202,"Good Company":203,"Attack the Rim":204,"Windmill":205,"Bombs Away":209,"Government Mule":301,"Whirlpool":282,"Ram On":309,"Maneater":359,"Unstable Experiment":293,"Love Thy Self":268,"Love Thy Neighbour":245,"Rome Has Fallen":236,"Gladiator":339,"Graze":355,"Milk It":232,"8 Ball":306,"Banquo":356,"Board Check":230,"Breakout":283,"Cold Plunge":234,"Cruise Control":276,"Cult Following":284,"Don't Back Down":292,"Goon":324,"Open Road":229,"Quick Styx":353,"Schools Out":239,"Solitary Man":340,"Starfall":263,"Steaming":260,"Surefooted":219,"Swansong":241,"Transition":261,"Tunnel":316,"Ursa Major":259,"Waterfall":318,"Window Licker":270};
-for(const [n,o] of [["Bottom Heavy","Glass Cleaner"],["Stampede","Ram On"],["Discipline","Bunches"],["Caribbean Blue","Ursa Major"],["Forager","Graze"],["Dog In Him","Stocks"],["Dawn's Chorus","Starfall"],["Superfly","Rampage"],["Early Riser","First Step"],["Power Bank","Banquo"]])if(ABI[n]===undefined&&ABI[o]!==undefined)ABI[n]=ABI[o];
+for(const [n,o] of [["Bottom Heavy","Glass Cleaner"],["Stampede","Ram On"],["Discipline","Bunches"],["Caribbean Blue","Ursa Major"],["Forager","Graze"],["Dog In Him","Stocks"],["Dawn's Chorus","Starfall"],["Superfly","Rampage"],["Early Riser","First Step"],["Power Bank","Banquo"],["Anarchy","Unstable Experiment"],["Deep Water","Whirlpool"]])if(ABI[n]===undefined&&ABI[o]!==undefined)ABI[n]=ABI[o];
 /* LOB: after a solid screen the screener can call an alley-oop. The ball handler lobs it, the screener finishes or misses. Numbers are Claude's, not yet agreed. */
 const LOBN={pass:7,base:30,dr:6,b:6,ht:60,def:3,dht:35,db:3,min:8,max:92};
 const canLob0=(t,i)=>{const q=G.q;return !!q&&!G.over&&q.off===t&&!!q.screen&&q.screen.q==="solid"&&q.screen.by===i&&i!==q.h&&q.passes===0&&!q.lobUsed&&!P(t,i).out&&!P(t,q.h).out;};
