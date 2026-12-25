@@ -4649,15 +4649,63 @@ if(!SRV&&st.email==="god@heaven.tv"&&!st.ledger.some(x=>x.id==="grant-god-14dec"
 let saveErr="";
 async function saveNow(){lset();saveErr="";if(!db)return true;try{await Promise.race([db.set(JSON.parse(JSON.stringify(st))),new Promise((_,j)=>setTimeout(()=>j(new Error("save timed out")),8000))]);return true}catch(e){saveErr=(e&&e.message)||String(e);return false}}
 const balance=()=>st.ledger.filter(x=>x.verified).reduce((t,x)=>t+(+x.amount||0),0);
-function showAcct(){el("aname").textContent=(st.name||"").toUpperCase();el("amail").textContent=st.email;el("aver").hidden=!st.verified;el("abal").textContent=balance().toLocaleString("en-US")}
+function showAcct(){avPaint();el("aname").textContent=(st.name||"").toUpperCase();el("amail").textContent=st.email;el("aver").hidden=!st.verified;el("abal").textContent=balance().toLocaleString("en-US")}
+
+/* 26 Dec (Sam): player tokens, like Monopoly pieces, taken from the self-contained ability icons. The avatar starts blank; after login the token spinner opens once. Tap the avatar to change token. */
+const AV_TOK=[[46, "Cactus"], [12, "Bomb"], [131, "Rooster"], [51, "Rubber Duck"], [59, "Top Hat"], [33, "Crown"], [0, "Ghost"], [3, "Snake"], [27, "Anchor"], [9, "Lightning"], [8, "Flame"], [16, "Mushroom"], [18, "Key"], [22, "Spider"], [24, "Moon"], [30, "Dice"], [31, "Target"], [32, "Feather"], [34, "Star"], [35, "Whistle"], [42, "Burger"], [45, "Taco"], [47, "Boombox"], [48, "Boxing Glove"], [52, "Traffic Cone"], [53, "Pizza"], [54, "Cassette"], [56, "Gift"], [57, "Chilli"], [62, "Horseshoe"], [63, "Balloon"], [66, "UFO"], [70, "Banana"], [71, "Snowflake"], [72, "Dumbbell"], [79, "Joystick"], [82, "Sunglasses"], [92, "Clover"], [99, "Vinyl"], [102, "Cowboy Hat"], [117, "Knight"], [119, "Guitar"], [128, "Firecracker"], [194, "Cheese"], [281, "Wolf"], [282, "Tornado"], [304, "Lighthouse"], [308, "Steam Train"], [319, "Dragon"], [329, "Ruby"], [343, "Volcano"], [336, "Hot Dog"], [350, "Compass"], [359, "Shark"], [111, "Life Ring"], [58, "Telescope"], [69, "Treasure Chest"], [342, "Tiki"]];
+const AV_BLANK="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="#0b0820"/><text x="24" y="33" text-anchor="middle" font-family="monospace" font-weight="700" font-size="26" fill="#6d5fa0">?</text></svg>');
+const AV_PX="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const avTok=()=>AV_TOK.find(t=>t[0]===st.av);
+function avBg(e,i){const c=i%12,r=(i/12)|0;e.style.backgroundImage="url(ico/abil.webp)";e.style.backgroundSize="1200% 3000%";e.style.backgroundPosition=(c/11*100)+"% "+(r/29*100)+"%";e.style.backgroundRepeat="no-repeat"}
+function avPaint(){const a=el("avatar");if(!a)return;const t=avTok();a.classList.toggle("blank",!t);a.title=t?"Your token: "+t[1]+" (tap to change)":"Choose your token";a.alt=t?t[1]:"Choose your token";
+ if(t){a.src=AV_PX;avBg(a,t[0])}else{a.src=AV_BLANK;a.style.backgroundImage="none"}
+ if(!a.dataset.av){a.dataset.av=1;a.style.cursor="pointer";a.tabIndex=0;a.setAttribute("role","button");a.onclick=()=>avOpen();a.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();avOpen()}}}}
+{const css=document.createElement("style");css.textContent=`#acct #avatar{background-color:#0b0820}#acct #avatar.blank{animation:avpulse 1.4s ease-in-out infinite}@keyframes avpulse{50%{box-shadow:0 0 0 2px #ffd428,0 0 14px 4px #ffd428}}
+#avpk{position:fixed;inset:0;z-index:9999;background:rgba(5,3,18,.86);display:flex;align-items:center;justify-content:center;padding:16px}
+#avpk .box{width:min(440px,100%);background:#16103a;border:3px solid #000;box-shadow:0 0 0 3px #ffd428,0 0 0 6px #000;padding:16px 12px 14px;text-align:center;color:#fff}
+#avpk h3{margin:0 0 4px;font:400 13px/1.4 'Press Start 2P',monospace;color:#ffd428;text-shadow:2px 2px 0 #000}
+#avpk p{margin:0 0 10px;font:500 13px/1.35 system-ui,sans-serif;color:#bcaed6}
+#avpk .avrail{position:relative}
+#avpk .avrow{display:flex;flex-direction:row;flex-wrap:nowrap;margin:0;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px calc(50% - 48px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#avpk .avrow::-webkit-scrollbar{display:none}
+#avpk .avtk{flex:none;width:96px;height:96px;scroll-snap-align:center;border:3px solid #000;background-color:#0b0820;box-shadow:0 0 0 2px #3a2f6b;transform:scale(.78);opacity:.55;transition:transform .15s,opacity .15s,box-shadow .15s;cursor:pointer;padding:0}
+#avpk .avtk.on{transform:scale(1);opacity:1;box-shadow:0 0 0 3px #ffd428,0 0 18px 2px rgba(255,212,40,.55)}
+#avpk .avnm{font:400 11px/1 'Press Start 2P',monospace;color:#fff;min-height:14px;margin:2px 0 12px;text-shadow:2px 2px 0 #000}
+#avpk .avctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#avpk button.b{font:400 11px/1 'Press Start 2P',monospace;padding:12px 14px;border:3px solid #000;cursor:pointer;color:#fff;background:#3b6ff0;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35)}
+#avpk button.b.go{background:#2fb84f}#avpk button.b.spin{background:#c0392b}#avpk button.b:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+#avpk .avlater{display:block;margin:12px auto 0;background:none;border:0;color:#8f84b8;font:500 12px system-ui,sans-serif;text-decoration:underline;cursor:pointer}`;document.head.appendChild(css)}
+let avBusy=false;
+function avOpen(first){if(document.getElementById("avpk"))return;const ov=mk("div");ov.id="avpk";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Choose your token");
+ const bx=mk("div","box");ov.appendChild(bx);bx.appendChild(mk("h3","",first?"PICK YOUR TOKEN":"CHANGE TOKEN"));bx.appendChild(mk("p","","Your token is how other coaches will spot you. Swipe, or let the spinner choose."));
+ const rail=mk("div","avrail"),row=mk("div","avrow");rail.appendChild(row);bx.appendChild(rail);const nm=mk("div","avnm");nm.setAttribute("aria-live","polite");bx.appendChild(nm);
+ const tks=AV_TOK.map((t,k)=>{const b=mk("button","avtk");b.type="button";b.setAttribute("aria-label",t[1]);avBg(b,t[0]);b.onclick=()=>go(k,true);row.appendChild(b);return b});
+ const ctl=mk("div","avctl");bx.appendChild(ctl);const prev=mk("button","b","\u25C0"),spin=mk("button","b spin","SPIN"),next=mk("button","b","\u25B6"),pick=mk("button","b go","CHOOSE");
+ prev.setAttribute("aria-label","Previous token");next.setAttribute("aria-label","Next token");[prev,spin,next,pick].forEach(b=>{b.type="button";ctl.appendChild(b)});
+ const later=mk("button","avlater",first?"Choose later":"Cancel");later.type="button";bx.appendChild(later);
+ let cur=Math.max(0,AV_TOK.findIndex(t=>t[0]===st.av));
+ const near=()=>{const m=row.scrollLeft+row.clientWidth/2;let bi=0,bd=1e9;tks.forEach((b,k)=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-m);if(d<bd){bd=d;bi=k}});return bi};
+ const mark=k=>{cur=k;tks.forEach((b,j)=>b.classList.toggle("on",j===k));nm.textContent=AV_TOK[k][1].toUpperCase()};
+ const go=(k,smooth)=>{k=(k+tks.length)%tks.length;const b=tks[k];row.scrollTo({left:b.offsetLeft+b.offsetWidth/2-row.clientWidth/2,behavior:smooth?"smooth":"auto"});mark(k)};
+ let raf=0;row.addEventListener("scroll",()=>{if(avBusy)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>mark(near()))},{passive:true});
+ prev.onclick=()=>go(cur-1,true);next.onclick=()=>go(cur+1,true);
+ ov.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){e.preventDefault();go(cur-1,true)}else if(e.key==="ArrowRight"){e.preventDefault();go(cur+1,true)}else if(e.key==="Escape")close()});
+ spin.onclick=()=>{if(avBusy)return;avBusy=true;[prev,spin,next,pick].forEach(b=>b.disabled=true);row.style.scrollSnapType="none";
+  const N=tks.length,tgt=Math.random()*N|0,dist=(tgt-cur+N)%N+N,slow=8,fast=16,R=dist-slow,str=[];for(let q=0;q<fast;q++)str.push(Math.floor(R/fast)+(q<R%fast?1:0));for(let q=0;q<slow;q++)str.push(1);
+  let i=0,k=cur;const tick=()=>{k=(k+str[i])%N;go(k,false);i++;if(i<str.length)setTimeout(tick,i<fast?45:90+(i-fast)*35);else{row.style.scrollSnapType="";avBusy=false;[prev,spin,next,pick].forEach(b=>b.disabled=false);pick.focus()}};tick()};
+ const close=()=>{avBusy=false;ov.remove()};later.onclick=close;
+ pick.onclick=async()=>{st.av=AV_TOK[cur][0];close();showAcct();const ok=await saveNow();if(!ok)try{console.warn("token saved on this device only",saveErr)}catch(e){}};
+ document.body.appendChild(ov);requestAnimationFrame(()=>{go(cur,false);(first?spin:pick).focus()})}
+
 showAcct();
+if(!avTok())setTimeout(()=>{try{if(!avTok())avOpen(true)}catch(e){}},900);
 if(!st.cards.length&&st.packs.bronze_starter){view="packs";msg=(WHO==="rookie"?"Welcome, "+(window.HDX_USER?HDX_USER.name:"Rookie")+"! ":"")+"Open your gift Starter Pack to get your first 3 hoopers."}
 /* profile switch (18 Dec): God <-> Rookie, and START OVER for the Rookie */
 (function(){const a=el("acct"),w=a&&a.querySelector(".who");if(!w)return;
  const css=document.createElement("style");css.textContent=`#acct .who .aswb{display:flex;gap:6px;flex-wrap:wrap}
 #acct .who .aswb button{font:italic 800 10px/1 var(--body,sans-serif)!important;white-space:nowrap;letter-spacing:.04em;color:#16103a;background:#ffd428;border:2px solid #000;border-radius:4px;padding:5px 6px;cursor:pointer}
 #acct .who .aswb button.arm{background:#ff6168;color:#fff}
-#acct.rookie #avatar{filter:grayscale(1) brightness(1.15)}`;document.head.appendChild(css);
+`;document.head.appendChild(css);
  if(WHO==="rookie")a.classList.add("rookie");
  const row=document.createElement("div");row.className="aswb";w.appendChild(row);
  const go=who=>{try{localStorage.setItem("hdx-who",who)}catch(e){msg="This browser blocks saving, so profiles can't switch here.";render();return}location.reload()};
