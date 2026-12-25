@@ -5,7 +5,7 @@
 const CFG = window.HOOP_CFG || {};
 const MOCK = CFG.url === "mock";
 const $ = (s, r = document) => r.querySelector(s);
-const SYNC_RE = /^(hm_cleared_v3|hm_pick_v1[45]|hdx-duels|hdx-fold|hdx-rec-fold)/;
+const SYNC_RE = /^(hm_cleared_v4|hm_pick_v16|hdx-fold|hdx-rec-fold)/; /* 25 Dec: v4/v16 after the full reset; old keys are ignored */
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -186,15 +186,15 @@ async function main() {
   ls.keys().filter((k) => SYNC_RE.test(k)).forEach(ls.del);
   let local = null; try { local = await B.pdGet(uid, "local"); } catch (e) {}
   if (local) for (const [k, v] of Object.entries(local)) if (SYNC_RE.test(k) && typeof v === "string") ls.set(k, v);
-  if (!admin) ls.set("hdx-who", "rookie");
-  if (ls.get("hoop_uid") !== uid) { ls.set("hoop_uid", uid); if (!admin) ls.set("hdx-who", "rookie"); }
+  ls.set("hdx-who", "rookie"); /* 25 Dec (Sam): god powers live only on the Claude side; everyone here plays as a player */
+  if (ls.get("hoop_uid") !== uid) ls.set("hoop_uid", uid);
 
   window.HDX_USER = { id: uid, email: u.email, name, admin };
   const db = makeDb(B, uid, admin);
   window.claude = Object.freeze({ use: async (n) => (n === "db" ? db : null) });
   // Coins, packs, coach cards and card mints are decided by the game server (Edge Function 'econ').
   window.HOOP_ECON = Object.freeze({ call: (action, params) => B.econ(Object.assign({}, params || {}, { action })) });
-  document.documentElement.classList.toggle("hoop-player", !admin);
+  document.documentElement.classList.toggle("hoop-player", true);
   startSync(B, uid);
 
   gate.remove(); gate = null;
