@@ -164,6 +164,25 @@ html body #hmbar #hmx:active{transform:translateY(1px)}
 html body.playing .tl-ab.aon{filter:drop-shadow(2px 0 0 #a45cff) drop-shadow(-2px 0 0 #a45cff) drop-shadow(0 2px 0 #a45cff) drop-shadow(0 -2px 0 #a45cff)!important;opacity:1!important}
 html body.playing .tl-ab.aon::after{content:"ALWAYS ON";position:absolute;left:50%;top:-3px;transform:translateX(-50%);padding:1px 3px 0;background:#7b2ff0;border:1px solid #000;border-radius:3px;font:400 5px/1.2 'Press Start 2P',monospace;color:#fff;white-space:nowrap;z-index:2;pointer-events:none;letter-spacing:0}
 html body.playing .tl-ab.tipon{transform:translateY(-1px)}
+/* 26 Dec (Sam): ACTIVE = bright orange, ON COOLDOWN = deep burgundy, both unlike the purple ALWAYS ON */
+html body.playing .tl.actv{filter:drop-shadow(2px 0 0 #ff8a00) drop-shadow(-2px 0 0 #ff8a00) drop-shadow(0 2px 0 #ff8a00) drop-shadow(0 -2px 0 #ff8a00) drop-shadow(0 0 6px #ffb347)!important;opacity:1!important}
+html body.playing .tl.actv.pop{animation:actvpop .45s ease-out}
+html body.playing .tl.actv .tnm,html body.playing .tl.cdn .tnm{text-decoration:none!important}
+html body.playing .tl.actv::after,html body.playing .tl.cdn::after{content:attr(data-al);position:absolute;left:50%;top:-3px;transform:translateX(-50%);padding:1px 3px 0;border:1px solid #000;border-radius:3px;font:400 5px/1.2 'Press Start 2P',monospace;color:#fff;white-space:nowrap;z-index:2;pointer-events:none;letter-spacing:0}
+html body.playing .tl.actv::after{background:#e86a00;animation:actvlab 1.6s ease-in-out infinite}
+html body.playing .tl.cdn{filter:drop-shadow(2px 0 0 #8b1a33) drop-shadow(-2px 0 0 #8b1a33) drop-shadow(0 2px 0 #8b1a33) drop-shadow(0 -2px 0 #8b1a33) brightness(.8)!important;opacity:1!important}
+html body.playing .tl.cdn::after{background:#6b0f24}
+html body.playing .tl.ghost{cursor:default}
+@keyframes actvpop{0%{transform:scale(1.25)}60%{transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes actvlab{50%{background:#ff9d2e;box-shadow:0 0 6px #ffb347}}
+/* floating READY */
+html body.playing #acts{position:relative}
+html body.playing #acts button.rdyf{position:absolute!important;right:10px;bottom:10px;z-index:30;width:132px!important;height:45px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;cursor:pointer;flex:none!important}
+html body.playing #acts button.rdyf:disabled{filter:none!important;opacity:1!important;cursor:default}
+html body.playing #acts .rdys{position:absolute;left:50%;top:50%;width:168px;height:89px;transform:translate(-50%,-50%);background:url(ico/ready.webp) 0 0/600% 100% no-repeat;background-position:calc(var(--f,0) * 20%) 0;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 4px 0 #0009)}
+html body.playing #acts button.rdyf:focus-visible{outline:2px solid #3fdcd0;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html body.playing .tl.actv,html body.playing .tl.actv::after{animation:none!important}}
+
 /* ability description: small tooltip by the tile instead of a full-panel cover */
 html body.playing #rack{position:relative}
 html body.playing .abtip{position:absolute;z-index:6;box-sizing:border-box;padding:6px 8px;background:#120c26f7;border:2px solid #ffd24d;border-radius:6px;box-shadow:0 3px 10px #000a;font:500 10px/1.3 var(--body);color:#fff;pointer-events:auto;cursor:pointer}
@@ -2403,7 +2422,7 @@ function playable(t,k){const [,cost,side]=CARDS[k],q=G.q,T=G.t[t];
  if(k==="switch"){const q2=G.q;if(!(q2.turn==="full"&&!q2.setUsed&&q2.passes===0&&screenersFor(q2.off,q2.h).length>0))return false;}
  if(k==="glass"){const h=P(q.off,q.h);if(!h||h.scouted||h.scoutL)return false;}
  if(k==="drink")return true;return !q.fx[k];}
-function play(t,k){const T=G.t[t],[name,cost]=CARDS[k];mAdd(MT().cards[t],k);T.e-=cost;if(k!=="wind")spend(t,CARDS[k][2]==="def"?8:5);{const hi=T.hand.indexOf(k);if(hi>=0)T.hand.splice(hi,1);}
+function play(t,k){const T=G.t[t],[name,cost]=CARDS[k];if(t===0)try{(G.q.pl0||(G.q.pl0=[])).push(k)}catch(e){}mAdd(MT().cards[t],k);T.e-=cost;if(k!=="wind")spend(t,CARDS[k][2]==="def"?8:5);{const hi=T.hand.indexOf(k);if(hi>=0)T.hand.splice(hi,1);}
  if(k==="wind"){T.e=Math.min(6,T.e+2);regain(t,30);}else if(k==="drink"){regain(t,20);if(T.gassed&&T.fat<=50)T.gassed=false;}else if(k==="glass"){P(G.q.off,G.q.h).scoutL=true;}else G.q.fx[k]=true;log(`${t?"They play":"You play"} ${name}.`);ev({k:"pop",text:name.toUpperCase(),bad:t===1,short:true});}
 function power(t){const p=P(t,G.q.h);
  if(p.c.id===(PWR?"rusty_saint_peppercorn":0)&&!p.usedSquawk){p.usedSquawk=true;p.squawk=3;log("Rusty lets out the Full Squawk.");ev({k:"pop",text:"FULL SQUAWK!",bad:t===1});return true;}
@@ -3575,6 +3594,14 @@ function paintSunset(){
  for(let k=0;k<5;k++){R_(162+k*3.6,81,1,11-Math.abs(2-k),"#fff");}R_(163,85,13,1,"#fff");R_(165,89,9,1,"#fff");
 }
 /* ---------- controls ---------- */
+/* 26 Dec (Sam): floating READY button, six-frame sprite (idle, hover, 4-frame burst). The action fires after the burst; one press only. */
+const RDY_MS=[60,90,90,100];
+function readyBtn(fn){const b=document.createElement("button");b.type="button";b.className="rdyf";b.setAttribute("aria-label","Ready: let them play");
+ const sp=document.createElement("span");sp.className="rdys";sp.setAttribute("aria-hidden","true");b.appendChild(sp);let busy=false;
+ const fr=n=>sp.style.setProperty("--f",n);fr(0);
+ b.onpointerenter=()=>{if(!busy)fr(1)};b.onpointerleave=()=>{if(!busy)fr(0)};b.onfocus=()=>{if(!busy)fr(1)};b.onblur=()=>{if(!busy)fr(0)};
+ b.onclick=()=>{if(busy)return;busy=true;b.disabled=true;if(calm||FAST){fn();return}let k=0;const step=()=>{if(k<4){fr(2+k);setTimeout(step,RDY_MS[k]);k++}else{fn()}};step()};
+ return b;}
 function btn(label,sub,fn,cls){const b=document.createElement("button");b.innerHTML=label+(sub?`<small>${sub}</small>`:"");if(cls)b.className=cls;b.onclick=fn;return b;}
 function group(title,list,cls){if(!list.length)return;const h=document.createElement("h2");h.textContent=title;const r=document.createElement("div");r.className="row "+(cls||"");r.append(...list);$("acts").append(h,r);}
 function preview(i){const q=G.q,save=[q.passes,q.passer,q.h,q.touched];
@@ -3639,6 +3666,7 @@ function abState(t,i,a){
  return live?["live","lifting a shot"]:["passive","passive"];
 }
 function useAb(i,a){
+ try{(G.q.fired0||(G.q.fired0={}))[i+"|"+a.n]=1}catch(e){} /* 26 Dec (Sam): show an ACTIVE frame on abilities you sent */
  if(A2[a.n]){a2Do(0,i,a.n);popText(a.n.toUpperCase());Q=[];render();return;}
  if(a.n==="Full Squawk"){power(0);popText("FULL SQUAWK!");}
  else if(a.n==="Hit the Jets"){power(0);popText("HIT THE JETS");}
@@ -3687,7 +3715,7 @@ function tilesHTML(absL,setrow,acts){
  const B=h=>h.match(/<button[\s\S]*?<\/button>/g)||[];
  const info=h=>{let note="";const m=h.match(/title="[^"]*\(([^()]*)\)"/);if(h.includes("data-ab=")&&m)note=m[1];else{const t=h.match(/<span class="ts">([\s\S]*?)<\/span>/);if(t)note=t[1];}
   const c=+((note.match(/(\d+)\s*energy/)||[0,0])[1]);
-  let av=0;if(/\sdisabled[\s>]/.test(h.split(">")[0]+">"))av=2;else if(/class="[^"]*\b(off|used)\b/.test(h))av=2;else if(/class="[^"]*\bpassive\b/.test(h))av=1;
+  let av=0;if(/class="[^"]*\bactv\b/.test(h))av=-1;else if(/\sdisabled[\s>]/.test(h.split(">")[0]+">"))av=2;else if(/class="[^"]*\b(off|used)\b/.test(h))av=2;else if(/class="[^"]*\bpassive\b/.test(h))av=1;
   return {h,av,c};};
  const A=B(acts),O=[...absL,...B(setrow)].map(info).map((o,k)=>(o.k=k,o));
  O.sort((x,y)=>x.av-y.av||y.c-x.c||x.k-y.k);
@@ -3699,7 +3727,8 @@ function rowHTML(i){
  const q=G.q,p=P(0,i),c=p.c,ball=q.off===0&&q.h===i&&!G.over,yours=G.phase==="you"&&!G.over&&q.off===0,flag=flagOf(i);
  const absL=pwList(c).map((a,k)=>{if(abHidden(a.n))return "";const [st,note]=abState(0,i,a);const ic={ready:"▶",live:"★",used:"✕",off:"·",passive:"◆"}[st];
   const ix=ABI[a.n],L=a.n.length,lg=L>10,fk=L<=6?10.5:L<=8?8.4:L<=10?7:(L<=16?7.4:6.6);
-  return `<button class="tl tl-ab tl-img tl-blank ${st}${abAlways(a)?" aon":""}${abTip&&abTip.i===i&&abTip.k===k?" tipon":""}${ix!==undefined?(lg?" hasic lg":" hasic"):""}" data-p="${i}" data-ab="${k}" title="${(a.d||"A passive trait.").replace(/"/g,"&quot;")}${st==="passive"?"":" ("+note+")"}"${ix!==undefined?` style="--fk:${fk}"`:""}>${ix!==undefined?`<span class="aic" style="--c:${ix%12};--r:${(ix/12)|0}"></span>`:""}<span class="tnm">${a.n}</span></button>`;}).filter(Boolean);
+  const fired=!!(G.q.fired0&&G.q.fired0[i+"|"+a.n]),cool=st==="used"&&/^cooling/.test(note),actv=!abAlways(a)&&(st==="live"||(fired&&!cool)),aln=actv?"ACTIVE"+(st==="live"&&/\d/.test(note)?" · "+note.match(/\d+/)[0]:""):cool?"COOLDOWN"+(/\d/.test(note)&&+note.match(/\d+/)[0]>0?" · "+note.match(/\d+/)[0]:""):"";
+  return `<button${aln?` data-al="${aln}"`:""} class="tl tl-ab tl-img tl-blank ${st}${actv?" actv":""}${cool?" cdn":""}${abAlways(a)?" aon":""}${abTip&&abTip.i===i&&abTip.k===k?" tipon":""}${ix!==undefined?(lg?" hasic lg":" hasic"):""}" data-p="${i}" data-ab="${k}" title="${(a.d||"A passive trait.").replace(/"/g,"&quot;")}${st==="passive"?"":" ("+note+")"}"${ix!==undefined?` style="--fk:${fk}"`:""}>${ix!==undefined?`<span class="aic" style="--c:${ix%12};--r:${(ix/12)|0}"></span>`:""}<span class="tnm">${a.n}</span></button>`;}).filter(Boolean);
  let acts="",setrow="";
  if(yours){
   if(ball){
@@ -3721,12 +3750,27 @@ function rowHTML(i){
  const msg=abMsgs[i]?`<div class="rmsg" data-clr="${i}">${abMsgs[i]}<small>tap to close</small></div>`:"";
  return `<div class="prow${ball?" ball":""}${p.out?" out":""}" style="--rc:${ROWC[i]}"><div class="tiles">${tilesHTML(absL,setrow,acts)}${msg}</div><div class="rp" data-sel="${i}"><img src="${PORU(c.id)}" data-por="${c.id}" alt="" draggable="false" style="animation-delay:-${(((performance.now()/1000)+c.id.length*7)%60).toFixed(2)}s">${ball?'<span class="bl"></span>':""}<span class="rrole${flag?" f":""}">${flag?ico(flag,9):""}${flag||role}${p.f?` · ${ico("foulpip",9)||"F"}${p.f}`:""}</span><span class="rcap"><b>${c.n}</b><small>S${c.s} D${c.dr} DF${c.df} H${c.h} B${c.b}</small></span>${tgt}${stamBar()}</div></div>`;
 }
+/* 26 Dec (Sam): coach cards work like a hand. A played card moves up into the player bar and sits there, framed ACTIVE, for as long as its effect lasts. Instant cards show PLAYED for the rest of the play. */
+function coachLive(){const q=G.q,T=G.t[0],D=(window.HDX_COACH&&HDX_COACH.defs)||{},out=[];if(!q||G.over)return out;
+ const add=(name,ix,lab,cls)=>out.push({name,ix,lab,cls});
+ const seen={};for(const k of (q.pl0||[])){if(seen[k])continue;seen[k]=1;const c=CARDS[k];if(!c)continue;
+  if(k==="wind"||k==="drink"||k==="glass")add(c[0],CIC[k],"PLAYED","done");else if(q.fx[k])add(c[0],CIC[k],"ACTIVE","");}
+ const cd=k=>D[k]||{name:k,ic:null};
+ for(const k of (q.co0||[]))if(!seen["c_"+k]){seen["c_"+k]=1;add(cd(k).name,cd(k).ic,"PLAYED","done");}
+ const L=[["trap",q.fx.btrap,0],["charge",T.chg>0,T.chg],["staydown",T.sd>0,T.sd],["neck",q.fx.neck,0],["goaltend",q.fx.gt,0],["cheap",T.cheap,0],["bombs",T.bomb>0,T.bomb]];
+ for(const [k,on,n] of L)if(on)add(cd(k).name,cd(k).ic,"ACTIVE"+(n?" · "+n:""),"");
+ return out;}
+const coachLiveK=k=>{const q=G.q,T=G.t[0];return (k==="trap"&&q.fx.btrap)||(k==="charge"&&T.chg>0)||(k==="staydown"&&T.sd>0)||(k==="neck"&&q.fx.neck)||(k==="goaltend"&&q.fx.gt)||(k==="cheap"&&T.cheap)||(k==="bombs"&&T.bomb>0)};
+function coachLiveHTML(){const L=coachLive();if(!L.length)return "";
+ return `<div class="cact" role="group" aria-label="Coach cards in effect"><div class="cl">COACH</div>${L.map(o=>{const b=coachTile(o.name,0,"",o.ix,null,true,null,0,"actv "+o.cls);b.removeAttribute("type");b.setAttribute("data-al",o.lab);b.setAttribute("tabindex","-1");b.setAttribute("aria-label",o.name+": "+o.lab.toLowerCase());return b.outerHTML.replace(/^<button/,"<span").replace(/<\/button>$/,"</span>")}).join("")}</div>`;}
+let ACTV_PREV=new Set();
 function renderRack(){
  const rk=$("rack"),q=G.q;
  if(rackQ!==q||rackH!==q.h){rackQ=q;rackH=q.h;abMsgs=["","",""];abTip=null;passMode=false;}
  rk.className="rack"+((G.phase==="anim"||G.phase==="cpu")?" dim":"");
  $("strip").innerHTML="";
  rk.innerHTML=phaseHTML()+`<div class="rows">${(SOLO?[0]:[2,0,1]).map(rowHTML).join("")}</div>`;
+ {const now=new Set();rk.querySelectorAll(".actv").forEach(e=>{const k=(e.dataset.p||"c")+"|"+e.textContent;now.add(k);if(!ACTV_PREV.has(k))e.classList.add("pop")});ACTV_PREV=now;}
  placeAbTip();
 }
 let abTip=null;
@@ -3773,7 +3817,7 @@ const coachOK=k=>{if(G.over||G.phase==="anim")return false;if(k==="energy")retur
  if(k==="goaltend"&&G.q&&G.q.fx.gt)return false;
  if(k==="charge"&&G.t[0].chg>0)return false;if(k==="staydown"&&G.t[0].sd>0)return false;
  return G.phase==="pressure"&&!!G.q&&G.q.off!==0;};
-function useCoach(k,i){const C=window.HDX_COACH;if(!C||!coachOK(k))return;const T=G.t[0];
+function useCoach(k,i){const C=window.HDX_COACH;if(!C||!coachOK(k))return;const T=G.t[0];if(k==="energy"||k==="scout")try{(G.q.co0||(G.q.co0=[])).push(k)}catch(e){}
  if(k==="energy"){if(!C.use(k))return;regain(0,40);T.e=Math.min(4,T.e+1);if(T.gassed&&T.fat<=50)T.gassed=false;log("You down an energy drink: stamina back, +1 energy.");popText("ENERGISED!");}
  else if(k==="trap"){if(G.q.fx.btrap||!C.use(k))return;G.q.fx.btrap=true;log("Bear trap set. Their shots this possession are harder, drives and posts most of all.");popText("BEAR TRAP!");}
  else if(k==="scout"){const p=P(1,i);if(!p||p.out||p.scouted||!C.use(k))return;p.scouted=true;log("You scout "+p.c.short+". His shots are 9% harder for the rest of the game.");popText("SCOUTED!");}
@@ -3799,10 +3843,13 @@ function coachBar(){const C=window.HDX_COACH,L=(C?C.list():[]).filter(x=>!(SOLO&
  if(COACHPICK&&G.phase==="pressure"){
   for(const i of alive(1)){const p=P(1,i);host.appendChild(coachTile("SCOUT "+p.c.short.toUpperCase(),0,p.scouted?"already scouted":"shots -9%",58,null,!p.scouted,()=>useCoach("scout",i),0,"foe"))}
   host.appendChild(coachTile("BACK",0,"cancel",19,null,true,()=>{COACHPICK=false;renderControls()},0,"foe"));}
- else for(const c of L){const trapOn=!!(G.q&&G.q.fx.btrap),noScout=!alive(1).some(i=>!P(1,i).scouted),ok=coachOK(c.k)&&!(c.k==="trap"&&trapOn)&&!(c.k==="scout"&&noScout);
+else for(const c of L){const trapOn=!!(G.q&&G.q.fx.btrap),noScout=!alive(1).some(i=>!P(1,i).scouted),ok=coachOK(c.k)&&!(c.k==="trap"&&trapOn)&&!(c.k==="scout"&&noScout);
   const T0=G.t[0],live=(c.k==="trap"&&trapOn)||(c.k==="charge"&&T0.chg>0)||(c.k==="staydown"&&T0.sd>0)||(c.k==="neck"&&G.q&&G.q.fx.neck)||(c.k==="goaltend"&&G.q&&G.q.fx.gt)||(c.k==="cheap"&&T0.cheap)||(c.k==="bombs"&&T0.bomb>0);
   const sub=live?"SET":c.k==="energy"?"+40 stamina":c.k==="scout"?(noScout?"all scouted":"their ball"):c.k==="neck"?"up 5+, your ball":c.k==="bombs"?(T0.bombCd>0?"cooling · "+T0.bombCd:"3 energy, your ball"):c.k==="cheap"?"2 energy, your ball":c.k==="goaltend"?"3 energy, their ball":"their ball";
-  host.appendChild(coachTile(c.name,0,sub,c.ic,null,ok,()=>{if(c.k==="scout"){COACHPICK=true;renderControls()}else useCoach(c.k)},c.n,(live?"live":"")+(c.exo?" exo":"")));}
+  const pl=(G.q&&G.q.co0||[]).includes(c.k),cd=c.k==="bombs"&&!live&&T0.bombCd>0;const tile=coachTile(c.name,0,sub,c.ic,null,ok,()=>{if(c.k==="scout"){COACHPICK=true;renderControls()}else useCoach(c.k)},c.n,(live?"live actv":pl?"actv":cd?"cdn":"")+(c.exo?" exo":""));
+  if(live||pl){const nn=c.k==="charge"?T0.chg:c.k==="staydown"?T0.sd:c.k==="bombs"?T0.bomb:0;tile.dataset.al=live?"ACTIVE"+(nn?" · "+nn:""):"PLAYED"}else if(cd)tile.dataset.al="COOLDOWN · "+T0.bombCd;host.appendChild(tile);}
+ {const D=(window.HDX_COACH&&HDX_COACH.defs)||{},have=new Set(L.map(x=>x.k));if(!COACHPICK)for(const k of Object.keys(D)){if(have.has(k))continue;const on=coachLiveK(k)||(G.q&&G.q.co0||[]).includes(k);if(!on)continue;const T0=G.t[0],nn=k==="charge"?T0.chg:k==="staydown"?T0.sd:k==="bombs"?T0.bomb:0;
+  const g=coachTile(D[k].name,0,"in effect",D[k].ic,null,true,()=>{},0,"actv ghost");g.dataset.al=coachLiveK(k)?"ACTIVE"+(nn?" · "+nn:""):"PLAYED";g.tabIndex=-1;host.appendChild(g);}}
  if(!hr)$("acts").appendChild(bar);}
 function renderControls(){
  const q=G.q;$("acts").style.opacity=G.phase==="anim"?.45:1;
@@ -3810,14 +3857,15 @@ function renderControls(){
  renderRack();document.body.classList.toggle("hasgo",G.phase==="pressure"&&!G.over);
  $("acts").innerHTML="";
  const hand=()=>{const T=G.t[0];const g=document.createElement("div");g.className="row hand cgrid";
-  for(const k of [...T.hand,...(SOLO?[]:["switch"])])g.append(coachTile(CARDS[k][0],CARDS[k][1],CARDS[k][3],CIC[k],null,playable(0,k),()=>{play(0,k);Q=[];popText(CARDS[k][0].toUpperCase());render();}));
+  for(const k of [...T.hand,...(SOLO?[]:["switch"])]){if(k==="switch"&&G.q.fx.switch&&(G.q.pl0||[]).includes("switch"))continue;g.append(coachTile(CARDS[k][0],CARDS[k][1],CARDS[k][3],CIC[k],null,playable(0,k),()=>{play(0,k);Q=[];popText(CARDS[k][0].toUpperCase());render();}));}
+  {const seen={};for(const k of (G.q.pl0||[])){if(seen[k]||!CARDS[k])continue;seen[k]=1;const inst=k==="wind"||k==="drink"||k==="glass";if(!inst&&!G.q.fx[k])continue;const t=coachTile(CARDS[k][0],0,"in effect",CIC[k],null,true,()=>{},0,"actv ghost");t.dataset.al=inst?"PLAYED":"ACTIVE";t.tabIndex=-1;g.append(t);}}
   const h=document.createElement("h2");h.textContent=`Your hand, ${T.e} energy`;$("acts").append(h,g);};
  if(G.over){const r=document.createElement("div");r.className="row";r.append(btn("Rematch","same teams",start,"go"),btn("Back to courtside","",back));$("acts").append(r);}
  else if(G.phase==="you")hand();
  else if(G.phase==="pressure"){
-  const T=G.t[0],list=[btn("Ready","let them play",()=>{G.phase="cpu";render();cpuStep();after();},"go")];
+  const T=G.t[0],list=[];$("acts").appendChild(readyBtn(()=>{G.phase="cpu";render();cpuStep();after();}));
   if(canDouble(0)&&T.e>=2)for(const i of alive(1))list.push(btn("Double "+P(1,i).c.short,"2 energy",async()=>{T.e-=2;setDouble(i);G.phase="anim";renderControls();await playQueue(gen);G.phase="pressure";render();}));
-  group("Your defence",list,"defgo");hand();
+  group("Your defence",list,"defgo");document.body.classList.toggle("hasgo",list.length>0);hand();
  }else group("Their possession",[Object.assign(btn("Thinking…","",()=>{}),{disabled:true})]);
  coachBar();
 }
