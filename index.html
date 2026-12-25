@@ -181,6 +181,7 @@ html body.playing #acts button.rdyf{position:absolute!important;right:10px;botto
 html body.playing #acts button.rdyf:disabled{filter:none!important;opacity:1!important;cursor:default}
 html body.playing #acts .rdys{position:absolute;left:50%;top:50%;width:168px;height:89px;transform:translate(-50%,-50%);background:url(ico/ready.webp) 0 0/600% 100% no-repeat;background-position:calc(var(--f,0) * 20%) 0;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 4px 0 #0009)}
 html body.playing #acts button.rdyf:focus-visible{outline:2px solid #3fdcd0;outline-offset:3px}
+html body.playing #acts:has(.rdyf) .row.hand{padding-right:146px!important;box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){html body.playing .tl.actv,html body.playing .tl.actv::after{animation:none!important}}
 
 /* ability description: small tooltip by the tile instead of a full-panel cover */
@@ -3864,8 +3865,12 @@ function renderControls(){
  else if(G.phase==="you")hand();
  else if(G.phase==="pressure"){
   const T=G.t[0],list=[];$("acts").appendChild(readyBtn(()=>{G.phase="cpu";render();cpuStep();after();}));
-  if(canDouble(0)&&T.e>=2)for(const i of alive(1))list.push(btn("Double "+P(1,i).c.short,"2 energy",async()=>{T.e-=2;setDouble(i);G.phase="anim";renderControls();await playQueue(gen);G.phase="pressure";render();}));
-  group("Your defence",list,"defgo");document.body.classList.toggle("hasgo",list.length>0);hand();
+  document.body.classList.remove("hasgo");hand();
+  /* 26 Dec (Sam): no middle bar. Double teams live in the coach bar as tiles; the one you sent gets the ACTIVE frame. */
+  {const hr=$("acts").querySelector(".row.hand");if(hr){const dOK=canDouble(0)&&T.e>=2;
+   for(const i of alive(1)){const p=P(1,i),on=G.q.dbl===i;if(!dOK&&!on)continue;
+    const t=coachTile("DOUBLE "+p.c.short.toUpperCase(),on?0:2,on?"doubled":"send a second defender",121,null,on||dOK,on?()=>{}:async()=>{if(!(canDouble(0)&&T.e>=2))return;T.e-=2;setDouble(i);G.phase="anim";renderControls();await playQueue(gen);G.phase="pressure";render();},0,"dbl"+(on?" actv ghost":""));
+    if(on){t.dataset.al="ACTIVE";t.tabIndex=-1}hr.insertBefore(t,hr.firstChild);}}}
  }else group("Their possession",[Object.assign(btn("Thinking…","",()=>{}),{disabled:true})]);
  coachBar();
 }
