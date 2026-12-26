@@ -3255,24 +3255,27 @@ const CROWP=[12.2,52.4];
    row 1 grey-violet smoke, row 2 ember-lit). Clouds rise from the two piles and a few spots along the rubble, lit warm
    by the fires as they leave, cooling to smoke as they climb, swelling through the four billow frames and fading. */
 const AFSM=new Image();AFSM.src="ico/factory_smoke.webp";
+const AFTOP=112;  /* the wreckage meets the court floor here */
 const AFSRC=[[50.9,110,3],[133.7,110,3],[72,112,1],[112,111,1],[150,112,.8],[30,113,.6]];
 function afHaze(A,dt){
  A.hs-=dt;
  while(A.hs<=0&&A.hz.length<22){A.hs+=fr_(.6,1.1);
   let tot=0;for(const q of AFSRC)tot+=q[2];let r=Math.random()*tot,q=AFSRC[0];for(const z of AFSRC){r-=z[2];if(r<=0){q=z;break;}}
-  A.hz.push({x:q[0]+fr_(-5,5),y:q[1]+fr_(-2,2),age:0,life:fr_(7,10),vy:-fr_(1.5,2.4),vx:fr_(-.6,1.2),ph:Math.random()*6.3,fi:Math.floor(Math.random()*4),fl:Math.random()<.5,pk:fr_(.38,.55)});}
+  {const yy=q[1]+fr_(-2,2);A.hz.push({x:q[0]+fr_(-5,5),y:yy,y0:yy,age:0,life:fr_(7,10),vy:-fr_(1.5,2.4),vx:fr_(-.6,1.2),ph:Math.random()*6.3,fi:Math.floor(Math.random()*4),fl:Math.random()<.5,pk:fr_(.4,.58)});}}
  for(const p of A.hz){p.age+=dt;p.y+=p.vy*dt;p.x+=(p.vx+Math.sin(p.age*.4+p.ph)*.8)*dt;}
  A.hz=A.hz.filter(p=>p.age<p.life);
 }
 function afHazeDraw(c,A){
  if(!(AFSM.complete&&AFSM.naturalWidth))return;
- for(const p of A.hz){const u=p.age/p.life,a=Math.min(1,u*5,(1-u)*2.2)*p.pk,w=Math.max(0,1-u*2.4),f=(p.fi+Math.floor(p.age/.9))%4;
+ /* 14:54 (Sam): only above the wreckage, and see-through near the fires: opacity builds as a cloud climbs */
+ c.save();c.beginPath();c.rect(0,0,195,AFTOP);c.clip();
+ for(const p of A.hz){const u=p.age/p.life,h=Math.max(0,Math.min(1,(p.y0-p.y)/18)),a=Math.min(1,u*5,(1-u)*2.2)*p.pk*(.06+.94*h*h*(3-2*h)),w=Math.max(0,1-u*2.4),f=(p.fi+Math.floor(p.age/.9))%4;
   const x=Math.round(p.x-24),y=Math.round(p.y-26);
   const one=(row,al)=>{if(al<=.01)return;c.globalAlpha=al;
    if(p.fl){c.save();c.translate(x+48,y);c.scale(-1,1);c.drawImage(AFSM,f*49,row*32,48,32,0,0,48,32);c.restore();}
    else c.drawImage(AFSM,f*49,row*32,48,32,x,y,48,32);};
   one(0,a*(1-w*.8));one(1,a*w);}
- c.globalAlpha=1;
+ c.restore();c.globalAlpha=1;
 }
 const AFLT=new Image();AFLT.src="ico/factory_lt.webp";const AFA=new Image();AFA.src="ico/factory_arm.webp";
 const AFH=new Image();AFH.src="ico/factory_heap.webp";const AFF=new Image();AFF.src="ico/factory_fla.webp";
