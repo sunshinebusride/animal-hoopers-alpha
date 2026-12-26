@@ -1828,6 +1828,14 @@ function fitFrame(){const pw=innerWidth,ph=innerHeight,port=ph>pw,b=document.bod
  b.style.setProperty("--VW",(port?ph:pw)+"px");b.style.setProperty("--VH",(port?pw:ph)+"px");b.style.setProperty("--PW",pw+"px");
  b.classList.toggle("rot",port);b.classList.toggle("compact",(port?pw:ph)<420);}
 addEventListener("resize",fitFrame);addEventListener("orientationchange",()=>setTimeout(fitFrame,150));fitFrame();
+/* 27 Dec (Sam): tile names that don't fit their label scroll gently back and forth (a little marquee) instead of shrinking to unreadable */
+(()=>{const scan=()=>{for(const n of document.querySelectorAll(".tl .tnm")){const txt=n.textContent;if(n._mq===txt&&n.firstElementChild)continue;
+  let i=n.firstElementChild;if(!i||i.tagName!=="I"){n.textContent="";i=document.createElement("i");i.textContent=txt;n.appendChild(i);}
+  n._mq=txt;n.classList.remove("mq");const over=i.scrollWidth-n.clientWidth;
+  if(over>1){n.classList.add("mq");n.style.setProperty("--mqx",(-over-2)+"px");n.style.setProperty("--mqd",Math.max(3,2.4+over/14).toFixed(1)+"s");}}};
+ let q=0;const go=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;scan();});};
+ const start=()=>{new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener("resize",()=>{document.querySelectorAll(".tl .tnm").forEach(n=>n._mq=null);setTimeout(go,200)});go();};
+ if(document.body)start();else addEventListener("DOMContentLoaded",start);})();
 /* rows that hold more than four tiles scroll sideways on their own; a soft shadow shows which edge has more */
 (()=>{const fade=el=>{const m=el.scrollWidth-el.clientWidth;el.classList.toggle("fr",m>1&&el.scrollLeft<m-1);el.classList.toggle("fl",m>1&&el.scrollLeft>1);};
  const all=()=>document.querySelectorAll(".tr-row,#acts .row.hand.cgrid").forEach(fade);let q=0;const go=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;all();});};
@@ -6054,6 +6062,13 @@ html body.playing #acts .row.hand.cgrid:not(:has(>.cl)){grid-template-columns:no
 html body.playing #acts .row.hand.cgrid>.cl{grid-row:1!important;position:sticky;left:0;z-index:3;align-self:start!important;height:var(--ts)!important;max-height:var(--ts)!important;box-sizing:border-box;background:#0b0816;display:flex!important;align-items:center;justify-content:center}
 html body.playing #acts .row.hand.cgrid.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
 html body.playing{--ts:calc((var(--VH,360px) - 56px)/7.7)}
+
+/* 27 Dec (Sam): long tile names keep a readable size and scroll back and forth inside the label (marquee) */
+html body.playing .tl.tl-blank.hasic.lg .tnm{font-size:10.5cqw!important}
+html body.playing .tl .tnm>i{font-style:normal;display:inline-block;white-space:nowrap}
+html body.playing .tl .tnm.mq{justify-content:flex-start!important;overflow:hidden!important;text-align:left!important}
+html body.playing .tl .tnm.mq>i{padding:0 1px;animation:tnmq var(--mqd,4s) ease-in-out infinite alternate}
+@keyframes tnmq{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mqx,0))}}
 
 /* ===== animated HOOPERDEX logo (Chat's Hooperverse pack) ===== */
 html body #mast{position:relative;overflow:hidden;padding:26px 0 30px;margin-bottom:-4px}
