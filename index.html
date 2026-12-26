@@ -3317,20 +3317,23 @@ function sigTick(dt,now){
   if(V.st===1||SIG.p.length)sigSpr(c,"bfg",0,0,1);
  }
  else if(venue==="corn"){
-  {const ST=70,sv=Math.min(5,T/ST),i=Math.floor(sv),fz=sv-i,f=fz*fz*(3-2*fz);
+  {const ST=24,sv=Math.min(5,T/ST),i=Math.floor(sv),fz=sv-i,f=fz*fz*(3-2*fz);
    if(CSUN.complete&&CSUN.naturalWidth){if(i>0){c.globalAlpha=1;c.drawImage(CSUN,(i-1)*195,0,195,215,0,0,195,215);}if(i<5&&f>0.002){c.globalAlpha=f;c.drawImage(CSUN,i*195,0,195,215,0,0,195,215);}}}
   const W=SIG.cw,P=CROWP,M=CROWM;
-  const draw=(fi,x,y,toe)=>{const m=M[fi];if(!m||!(CROWI.complete&&CROWI.naturalWidth))return;c.globalAlpha=1;c.drawImage(CROWI,m[0],0,m[1],m[2],Math.round(x-(toe?m[5]:m[3])),Math.round(y-(toe?m[6]:m[4])),m[1],m[2]);};
-  const off=fi=>[M[fi][3]-M[fi][5],M[fi][4]-M[fi][6]];
+  const D=W.dir||1;
+  const draw=(fi,x,y,toe)=>{const m=M[fi];if(!m||!(CROWI.complete&&CROWI.naturalWidth))return;c.globalAlpha=1;const ax=toe?m[5]:m[3],ay=toe?m[6]:m[4];
+   if(D>0)c.drawImage(CROWI,m[0],0,m[1],m[2],Math.round(x-ax),Math.round(y-ay),m[1],m[2]);
+   else{c.save();c.translate(Math.round(x),Math.round(y));c.scale(-1,1);c.drawImage(CROWI,m[0],0,m[1],m[2],-Math.round(ax),-Math.round(ay),m[1],m[2]);c.restore();}};
+  const off=fi=>[(M[fi][3]-M[fi][5])*D,M[fi][4]-M[fi][6]];
   if(!calm){W.t-=dt;
-   if(W.st===0){if(W.t<=0){W.st=1;W.u=0;W.dur=fr_(2.8,3.6);W.sy=P[1]-fr_(16,30);const o=off(12);W.tx=P[0]+o[0];W.ty=P[1]+o[1];W.sx=-14;}}
+   if(W.st===0){if(W.t<=0){W.dir=Math.random()<.35?-1:1;W.st=1;W.u=0;W.dur=W.dir>0?fr_(2.8,3.6):fr_(4.4,5.4);W.sy=P[1]-fr_(16,30);const o=[(M[12][3]-M[12][5])*W.dir,M[12][4]-M[12][6]];W.tx=P[0]+o[0];W.ty=P[1]+o[1];W.sx=W.dir>0?-14:209;}}
    else if(W.st===1){W.u+=dt/W.dur;const u=Math.min(1,W.u),e=1-Math.pow(1-u,2.2);W.x=W.sx+(W.tx-W.sx)*e;W.y=W.sy+(W.ty-W.sy)*e-Math.sin(Math.PI*u)*5;
     const left=(1-u)*W.dur;W.f=left<.48?8+Math.min(3,Math.floor((.48-left)/.12)):Math.floor(SIG.T*10)%8;
     if(u>=1){W.st=2;W.k=0;W.ft=0;}}
    else if(W.st===2){W.ft+=dt;if(W.ft>=.13){W.ft=0;W.k++;}if(W.k>3){W.st=3;const sq=[[16,fr_(.6,1.2)]];const n=1+Math.floor(Math.random()*3);for(let r=0;r<n;r++){for(let q=16;q<=23;q++)sq.push([q,.1]);sq.push([16,fr_(.4,1.4)]);}sq.push([24,.12],[25,.35]);W.seq=sq;W.k=0;W.ft=0;}}
    else if(W.st===3){W.ft+=dt;if(W.ft>=W.seq[W.k][1]){W.ft=0;W.k++;if(W.k>=W.seq.length){W.st=4;W.k=0;W.ft=0;const o=off(26);W.x=P[0]+o[0];W.y=P[1]+o[1];}}}
-   else if(W.st===4){W.ft+=dt;W.x+=14*dt;W.y-=10*dt;if(W.ft>=.1){W.ft=0;W.k++;}if(W.k>1){W.st=5;W.k=0;W.ft=0;W.vx=fr_(30,40);W.vy=-fr_(6,12);}}
-   else if(W.st===5){W.ft+=dt;if(W.ft>=.1){W.ft=0;W.k=(W.k+1)%4;}W.x+=W.vx*dt;W.y+=W.vy*dt;if(W.x>212||W.y<-15){W.st=0;W.t=fr_(14,32);}}}
+   else if(W.st===4){W.ft+=dt;W.x+=14*dt*D;W.y-=10*dt;if(W.ft>=.1){W.ft=0;W.k++;}if(W.k>1){W.st=5;W.k=0;W.ft=0;W.vx=fr_(30,40)*D;W.vy=-fr_(6,12);}}
+   else if(W.st===5){W.ft+=dt;if(W.ft>=.1){W.ft=0;W.k=(W.k+1)%4;}W.x+=W.vx*dt;W.y+=W.vy*dt;if(W.x>212||W.x<-18||W.y<-15){W.st=0;W.t=fr_(14,32);}}}
   if(!calm){if(W.st===1)draw(W.f,W.x,W.y,false);else if(W.st===2)draw(12+Math.min(3,W.k),P[0],P[1],true);else if(W.st===3)draw(W.seq[W.k][0],P[0],P[1],true);else if(W.st===4)draw(26+Math.min(1,W.k),W.x,W.y,false);else if(W.st===5)draw(28+W.k,W.x,W.y,false);}
  }
  else if(venue==="bonsai"){
