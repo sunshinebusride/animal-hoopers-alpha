@@ -1830,13 +1830,13 @@ function fitFrame(){const pw=innerWidth,ph=innerHeight,port=ph>pw,b=document.bod
 addEventListener("resize",fitFrame);addEventListener("orientationchange",()=>setTimeout(fitFrame,150));fitFrame();
 /* rows that hold more than four tiles scroll sideways on their own; a soft shadow shows which edge has more */
 (()=>{const fade=el=>{const m=el.scrollWidth-el.clientWidth;el.classList.toggle("fr",m>1&&el.scrollLeft<m-1);el.classList.toggle("fl",m>1&&el.scrollLeft>1);};
- const all=()=>document.querySelectorAll(".tr-row").forEach(fade);let q=0;const go=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;all();});};
- document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("tr-row"))fade(t);},true);
+ const all=()=>document.querySelectorAll(".tr-row,#acts .row.hand.cgrid").forEach(fade);let q=0;const go=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;all();});};
+ document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&(t.classList.contains("tr-row")||t.classList.contains("cgrid")))fade(t);},true);
  const start=()=>{new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener("resize",()=>setTimeout(go,200));go();};
  if(document.body)start();else addEventListener("DOMContentLoaded",start);})();
 /* drag-to-scroll for the tile rows (done by hand so it also works in the rotated phone frame) */
 (()=>{let r=null,x0=0,y0=0,s0=0,drag=false,id=0,k=1,rot=false;
- document.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest(".tr-row");if(!t||t.scrollWidth<=t.clientWidth+1)return;
+ document.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest(".tr-row,#acts .row.hand.cgrid");if(!t||t.scrollWidth<=t.clientWidth+1)return;
   r=t;x0=e.clientX;y0=e.clientY;s0=t.scrollLeft;drag=false;id=e.pointerId;rot=document.body.classList.contains("rot");const b=t.getBoundingClientRect();k=((rot?b.height:b.width)/t.offsetWidth)||1;},true);
  document.addEventListener("pointermove",e=>{if(!r||e.pointerId!==id)return;const d=rot?e.clientY-y0:e.clientX-x0;
   if(!drag&&Math.abs(d)>8){drag=true;try{r.setPointerCapture(id);}catch(_){}}
@@ -4126,7 +4126,7 @@ function rackClick(e){
 }
 $("rack").onclick=rackClick;
 /* coach cards: consumables from the account, used from the sideways bar under the controls */
-let COACHPICK=false;
+let COACHPICK=false,DBLPICK=false;
 const coachOK=k=>{if(G.over||G.phase==="anim")return false;if(k==="energy")return G.phase==="you"||G.phase==="pressure";
  if(k==="neck")return G.phase==="you"&&!!G.q&&G.q.off===0&&!G.q.fx.neck&&G.t[0].score-G.t[1].score>=5;
  const XC={goaltend:3,cheap:2,bombs:3};if(XC[k]&&G.t[0].e<XC[k])return false;
@@ -4154,7 +4154,7 @@ function coachTile(name,cost,desc,ix,img,ok,fn,cnt,cls){const b=document.createE
  const ic=document.createElement("span");ic.className="aic";if(img)ic.style.cssText=`background:url(${img}) center/contain no-repeat`;
  const nm=document.createElement("span");nm.className="tnm";nm.textContent=name;b.append(ic,nm);
  if(cnt||cost){const t=document.createElement("b");t.className="tcn"+(cnt?" x":"");t.textContent=cnt?"x"+cnt:cost;b.append(t)}return b}
-function coachBar(){const C=window.HDX_COACH,L=(C?C.list():[]).filter(x=>!(SOLO&&COACHHIDE1.includes(x.k)));if(!L.length||G.over)return;if(G.phase!=="pressure")COACHPICK=false;
+function coachBar(){const C=window.HDX_COACH,L=(C?C.list():[]).filter(x=>!(SOLO&&COACHHIDE1.includes(x.k)));if(!L.length||G.over)return;if(G.phase!=="pressure"){COACHPICK=false;DBLPICK=false;}
  const bar=document.createElement("div");bar.id="coachbar";const hr=$("acts").querySelector(".row.hand"),host=hr||bar;bar.setAttribute("role","group");bar.setAttribute("aria-label","Coach cards, scroll sideways for more");
  const mkOld=(img,name,sub,n,ok,fn,cls)=>{const b=document.createElement("button");b.type="button";b.className="cch"+(cls?" "+cls:"");b.disabled=!ok;b.onclick=fn;if(img){const im=new Image();im.src=img;im.alt="";b.appendChild(im)}const sp=document.createElement("span");sp.textContent=name;const sm=document.createElement("small");sm.textContent=sub;sp.appendChild(sm);b.appendChild(sp);if(n){const c=document.createElement("b");c.textContent="x"+n;b.appendChild(c)}return b};
  const lab=document.createElement("div");lab.className="cl";lab.textContent="COACH";if(hr){hr.insertBefore(lab,hr.firstChild)}else bar.appendChild(lab);
@@ -4165,8 +4165,18 @@ else for(const c of L){const trapOn=!!(G.q&&G.q.fx.btrap),noScout=!alive(1).some
   const T0=G.t[0],live=(c.k==="trap"&&trapOn)||(c.k==="charge"&&T0.chg>0)||(c.k==="staydown"&&T0.sd>0)||(c.k==="neck"&&G.q&&G.q.fx.neck)||(c.k==="goaltend"&&G.q&&G.q.fx.gt)||(c.k==="cheap"&&T0.cheap)||(c.k==="bombs"&&T0.bomb>0);
   const sub=live?"SET":c.k==="energy"?"+40 stamina":c.k==="scout"?(noScout?"all scouted":"their ball"):c.k==="neck"?"up 5+, your ball":c.k==="bombs"?(T0.bombCd>0?"cooling · "+T0.bombCd:"3 energy, your ball"):c.k==="cheap"?"2 energy, your ball":c.k==="goaltend"?"3 energy, their ball":"their ball";
   const pl=(G.q&&G.q.co0||[]).includes(c.k),cd=c.k==="bombs"&&!live&&T0.bombCd>0;const tile=coachTile(c.name,0,sub,c.ic,null,ok,()=>{if(c.k==="scout"){COACHPICK=true;renderControls()}else useCoach(c.k)},c.n,(live?"live actv":pl?"actv":cd?"cdn":"")+(c.exo?" exo":""));
-  if(live||pl){const nn=c.k==="charge"?T0.chg:c.k==="staydown"?T0.sd:c.k==="bombs"?T0.bomb:0;tile.dataset.al=live?"ACTIVE"+(nn?" · "+nn:""):"PLAYED"}else if(cd)tile.dataset.al="COOLDOWN · "+T0.bombCd;host.appendChild(tile);}
+  if(live||pl){const nn=c.k==="charge"?T0.chg:c.k==="staydown"?T0.sd:c.k==="bombs"?T0.bomb:0;tile.dataset.al=live?"ACTIVE"+(nn?" · "+nn:""):"PLAYED"}else if(cd)tile.dataset.al="COOLDOWN · "+T0.bombCd;
+  tile.dataset.nm=c.name.toUpperCase();
+  /* 27 Dec (Sam): a hand card with the same name is the same tile. One tile, one count; a tap uses the hand card first (it is drawn already), then the coach card */
+  const twin=hr&&[...hr.querySelectorAll(".tl")].find(x=>x!==tile&&x.dataset.nm===tile.dataset.nm&&(x._hk||x.classList.contains("ghost")));
+  if(twin&&twin._hk&&!live&&!pl&&!cd){const H=twin._hk,cf=()=>{if(c.k==="scout"){COACHPICK=true;renderControls()}else useCoach(c.k)};
+   const m=coachTile(c.name,H.ok?H.cost:0,H.ok?H.desc:sub,c.ic,null,H.ok||ok,H.ok?H.fn:cf,(c.n||0)+H.n,c.exo?"exo":"");m.dataset.nm=tile.dataset.nm;twin.replaceWith(m);continue;}
+  if(twin&&twin.classList.contains("ghost")&&!live&&!pl){tile.classList.add("actv");tile.dataset.al=twin.dataset.al;twin.replaceWith(tile);continue;}
+  if(twin&&twin._hk&&(live||pl)){twin.classList.add("actv");twin.dataset.al=tile.dataset.al;continue;}
+  if(twin&&twin.classList.contains("ghost")&&(live||pl))twin.remove();
+  host.appendChild(tile);}
  {const D=(window.HDX_COACH&&HDX_COACH.defs)||{},have=new Set(L.map(x=>x.k));if(!COACHPICK)for(const k of Object.keys(D)){if(have.has(k))continue;const on=coachLiveK(k)||(G.q&&G.q.co0||[]).includes(k);if(!on)continue;const T0=G.t[0],nn=k==="charge"?T0.chg:k==="staydown"?T0.sd:k==="bombs"?T0.bomb:0;
+  if(hr&&[...hr.querySelectorAll(".tl.ghost")].some(x=>x.dataset.nm===String(D[k].name).toUpperCase()))continue;
   const g=coachTile(D[k].name,0,"in effect",D[k].ic,null,true,()=>{},0,"actv ghost");g.dataset.al=coachLiveK(k)?"ACTIVE"+(nn?" · "+nn:""):"PLAYED";g.tabIndex=-1;host.appendChild(g);}}
  if(!hr)$("acts").appendChild(bar);}
 function renderControls(){
@@ -4175,8 +4185,11 @@ function renderControls(){
  renderRack();document.body.classList.toggle("hasgo",G.phase==="pressure"&&!G.over);
  $("acts").innerHTML="";
  const hand=()=>{const T=G.t[0];const g=document.createElement("div");g.className="row hand cgrid";
-  for(const k of [...T.hand,...(SOLO?[]:["switch"])]){if(k==="switch"&&G.q.fx.switch&&(G.q.pl0||[]).includes("switch"))continue;g.append(coachTile(CARDS[k][0],CARDS[k][1],CARDS[k][3],CIC[k],null,playable(0,k),()=>{play(0,k);Q=[];popText(CARDS[k][0].toUpperCase());render();}));}
-  {const seen={};for(const k of (G.q.pl0||[])){if(seen[k]||!CARDS[k])continue;seen[k]=1;const inst=k==="wind"||k==="drink"||k==="glass";if(!inst&&!G.q.fx[k])continue;const t=coachTile(CARDS[k][0],0,"in effect",CIC[k],null,true,()=>{},0,"actv ghost");t.dataset.al=inst?"PLAYED":"ACTIVE";t.tabIndex=-1;g.append(t);}}
+  /* 27 Dec (Sam): one tile per card type. Copies stack into a count, and the coach bar merges into it any coach card of the same name */
+  {const hc={};for(const k of [...T.hand,...(SOLO?[]:["switch"])])hc[k]=(hc[k]||0)+1;
+  for(const k of Object.keys(hc)){if(k==="switch"&&G.q.fx.switch&&(G.q.pl0||[]).includes("switch"))continue;const ok=playable(0,k),fn=()=>{play(0,k);Q=[];popText(CARDS[k][0].toUpperCase());render();};
+   const t=coachTile(CARDS[k][0],CARDS[k][1],CARDS[k][3],CIC[k],null,ok,fn,hc[k]>1?hc[k]:0);t.dataset.nm=CARDS[k][0].toUpperCase();t._hk={k,ok,fn,n:hc[k],cost:CARDS[k][1],desc:CARDS[k][3]};g.append(t);}}
+  {const seen={};for(const k of (G.q.pl0||[])){if(seen[k]||!CARDS[k])continue;seen[k]=1;const inst=k==="wind"||k==="drink"||k==="glass";if(!inst&&!G.q.fx[k])continue;const t=coachTile(CARDS[k][0],0,"in effect",CIC[k],null,true,()=>{},0,"actv ghost");t.dataset.al=inst?"PLAYED":"ACTIVE";t.dataset.nm=CARDS[k][0].toUpperCase();t.tabIndex=-1;g.append(t);}}
   const h=document.createElement("h2");h.textContent=`Your hand, ${T.e} energy`;$("acts").append(h,g);};
  if(G.over){const r=document.createElement("div");r.className="row";r.append(btn("Rematch","same teams",start,"go"),btn("Back to courtside","",back));$("acts").append(r);}
  else if(G.phase==="you")hand();
@@ -4185,9 +4198,13 @@ function renderControls(){
   document.body.classList.remove("hasgo");hand();
   /* 26 Dec (Sam): no middle bar. Double teams live in the coach bar as tiles; the one you sent gets the ACTIVE frame. */
   {const hr=$("acts").querySelector(".row.hand");if(hr){const dOK=canDouble(0)&&T.e>=2;
-   for(const i of alive(1)){const p=P(1,i),on=G.q.dbl===i;if(!dOK&&!on)continue;
-    const t=coachTile("DOUBLE "+p.c.short.toUpperCase(),on?0:2,on?"doubled":"send a second defender",121,null,on||dOK,on?()=>{}:async()=>{if(!(canDouble(0)&&T.e>=2))return;T.e-=2;setDouble(i);G.phase="anim";renderControls();await playQueue(gen);G.phase="pressure";render();},0,"dbl"+(on?" actv ghost":""));
-    if(on){t.dataset.al="ACTIVE";t.tabIndex=-1}hr.insertBefore(t,hr.firstChild);}}}
+   /* 27 Dec (Sam): one DOUBLE tile; tapping it asks who to double */
+   const dn=G.q.dbl,ins=t=>hr.insertBefore(t,hr.firstChild);
+   if(typeof dn==="number"&&P(1,dn)){DBLPICK=false;const t=coachTile("DOUBLE "+P(1,dn).c.short.toUpperCase(),0,"doubled",121,null,true,()=>{},0,"dbl actv ghost");t.dataset.al="ACTIVE";t.tabIndex=-1;ins(t);}
+   else if(!dOK)DBLPICK=false;
+   else if(DBLPICK){ins(coachTile("BACK",0,"cancel",19,null,true,()=>{DBLPICK=false;renderControls()},0,"foe"));
+    for(const i of [...alive(1)].reverse()){const p=P(1,i);ins(coachTile("DOUBLE "+p.c.short.toUpperCase(),2,"send a second defender at him",121,null,true,async()=>{DBLPICK=false;if(!(canDouble(0)&&T.e>=2))return;T.e-=2;setDouble(i);G.phase="anim";renderControls();await playQueue(gen);G.phase="pressure";render();},0,"dbl foe"));}}
+   else ins(coachTile("DOUBLE",2,"send a second defender, then pick who",121,null,true,()=>{DBLPICK=true;COACHPICK=false;renderControls()},0,"dbl"));}}
  }else group("Their possession",[Object.assign(btn("Thinking…","",()=>{}),{disabled:true})]);
  coachBar();
 }
@@ -6029,7 +6046,14 @@ html body.playing .tl-ab.aon{filter:none!important;outline:2px solid #a45cff!imp
 html body.playing .tl.actv{filter:none!important;outline:2px solid #ff8a00!important;outline-offset:-2px!important;box-shadow:inset 0 0 5px 1px #ffb347!important}
 html body.playing .tl.cdn{filter:brightness(.8)!important;outline:2px solid #8b1a33!important;outline-offset:-2px!important}
 html body.playing .tl-ab.aon::after,html body.playing .tl.actv::after,html body.playing .tl.cdn::after{top:2px!important;left:2px!important;right:2px!important;transform:none!important;text-align:center!important;overflow:hidden!important;text-overflow:clip!important;font-size:4px!important;letter-spacing:-.5px!important;padding:1px 0 0!important;border-width:0 0 1px!important;border-radius:0 0 2px 2px!important}
-html body.playing{--ts:calc((var(--VH,360px) - 60px)/8.7)}
+
+/* 27 Dec (Sam): the coach bar is one row; more tiles scroll sideways. The COACH label stays pinned at the left */
+html body.playing #acts .row.hand.cgrid{grid-template-columns:16px!important;grid-template-rows:var(--ts)!important;grid-auto-flow:column!important;grid-auto-columns:var(--ts)!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:none;cursor:grab;padding-right:8px;box-sizing:border-box}
+html body.playing #acts .row.hand.cgrid::-webkit-scrollbar{display:none}
+html body.playing #acts .row.hand.cgrid:not(:has(>.cl)){grid-template-columns:none!important}
+html body.playing #acts .row.hand.cgrid>.cl{grid-row:1!important;position:sticky;left:0;z-index:3;align-self:start!important;height:var(--ts)!important;max-height:var(--ts)!important;box-sizing:border-box;background:#0b0816;display:flex!important;align-items:center;justify-content:center}
+html body.playing #acts .row.hand.cgrid.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+html body.playing{--ts:calc((var(--VH,360px) - 56px)/7.7)}
 
 /* ===== animated HOOPERDEX logo (Chat's Hooperverse pack) ===== */
 html body #mast{position:relative;overflow:hidden;padding:26px 0 30px;margin-bottom:-4px}
