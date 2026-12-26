@@ -768,6 +768,11 @@ body.playing .tl-act.screen:disabled{background-image:url(ico/plate_screen_idle.
 .rack .phase .on{background:url(ico/ban_set.webp) center/100% 100% no-repeat;border-color:transparent;color:#fff;text-shadow:1px 1px 0 #000}
 .rack .phase .on.s{background:url(ico/ban_shot.webp) center/100% 100% no-repeat}
 .rack .phase .on.r,.rack .phase .on.d{background:url(ico/ban_turn.webp) center/100% 100% no-repeat}
+
+/* 26 Dec (Sam): LED matrix scoreboard (ico/sb_led.webp). The text sides stay in the page, hidden, for screen readers and tests. */
+.score.led{display:block}
+.score.led .side,.score.led .mid{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0);white-space:nowrap;padding:0!important}
+#stage .score.led canvas#sbc{display:block!important;position:relative!important;inset:auto!important;left:auto!important;top:auto!important;width:min(97%,540px)!important;height:auto!important;margin:0 auto!important;filter:drop-shadow(0 2px 0 rgba(0,0,0,.55))}
 </style>
 <style>
 #mute{display:none!important}
@@ -968,7 +973,7 @@ body.playing #acts #coachbar button,#coachbar button{flex:0 0 auto;width:112px;m
 </section>
 <section id="game" hidden><div id="rot">↻ Turn your phone sideways for widescreen</div>
  <div class="col">
-  <div id="stage"><div id="strip"></div><div class="score"><div id="s0" class="side"></div><span class="mid" id="goal">FIRST TO 21<br>WIN BY 2</span><div id="s1" class="side r"></div></div><canvas id="bg" width="195" height="215"></canvas><canvas id="bf" width="195" height="215" aria-hidden="true"></canvas><canvas id="air" width="195" height="215" aria-hidden="true"></canvas><div id="rim"></div><div id="net"></div><div id="floor"></div><canvas id="bball" width="28" height="28"></canvas><div id="pop" aria-hidden="true"></div><button id="speed">Speed 1x</button><button id="retro" aria-pressed="true">Retro ON</button><div id="crt"></div><button id="mute" aria-pressed="true" aria-label="Music">♪ ON</button><button id="venue">Eddy Gardens</button></div>
+  <div id="stage"><div id="strip"></div><div class="score led"><canvas id="sbc" width="1240" height="140" role="img" aria-label="Scoreboard"></canvas><div id="s0" class="side"></div><span class="mid" id="goal">FIRST TO 21<br>WIN BY 2</span><div id="s1" class="side r"></div></div><canvas id="bg" width="195" height="215"></canvas><canvas id="bf" width="195" height="215" aria-hidden="true"></canvas><canvas id="air" width="195" height="215" aria-hidden="true"></canvas><div id="rim"></div><div id="net"></div><div id="floor"></div><canvas id="bball" width="28" height="28"></canvas><div id="pop" aria-hidden="true"></div><button id="speed">Speed 1x</button><button id="retro" aria-pressed="true">Retro ON</button><div id="crt"></div><button id="mute" aria-pressed="true" aria-label="Music">♪ ON</button><button id="venue">Eddy Gardens</button></div>
  </div>
  <div class="col">
   <div class="clutch" id="clutch" hidden></div>
@@ -4152,6 +4157,37 @@ function renderControls(){
  }else group("Their possession",[Object.assign(btn("Thinking…","",()=>{}),{disabled:true})]);
  coachBar();
 }
+/* 26 Dec (Sam): LED matrix scoreboard. Team plates, centre plate, lit energy pips, foul digit, possession ball and glow are drawn
+   from one atlas onto #sbc (1240 x 140 native, scaled by CSS). When a score changes, the digits that changed flash in:
+   blank, glow, bright, glow, bright, then normal (about a third of a second). Timings are Claude's picks, not approved. */
+const LEDI=new Image();LEDI.src="ico/sb_led.webp";const LEDM={"you":[0,0,480,140],"them":[481,0,480,140],"glow":[0,141,480,140],"c21":[481,141,260,110],"c11":[742,141,260,110],"Dn0":[0,282,64,96],"Dn1":[65,282,64,96],"Dn2":[130,282,64,96],"Dn3":[195,282,64,96],"Dn4":[260,282,64,96],"Dn5":[325,282,64,96],"Dn6":[390,282,64,96],"Dn7":[455,282,64,96],"Dn8":[520,282,64,96],"Dn9":[585,282,64,96],"Db0":[650,282,64,96],"Db1":[715,282,64,96],"Db2":[780,282,64,96],"Db3":[845,282,64,96],"Db4":[910,282,64,96],"Db5":[0,379,64,96],"Db6":[65,379,64,96],"Db7":[130,379,64,96],"Db8":[195,379,64,96],"Db9":[260,379,64,96],"Dg0":[325,379,64,96],"Dg1":[390,379,64,96],"Dg2":[455,379,64,96],"Dg3":[520,379,64,96],"Dg4":[585,379,64,96],"Dg5":[650,379,64,96],"Dg6":[715,379,64,96],"Dg7":[780,379,64,96],"Dg8":[845,379,64,96],"Dg9":[910,379,64,96],"gassed":[0,476,200,44],"nuclear":[201,476,200,44],"ball1":[402,476,40,40],"ball0":[443,476,40,40],"sn0":[484,476,32,40],"sn1":[517,476,32,40],"sn2":[550,476,32,40],"sn3":[583,476,32,40],"sn4":[616,476,32,40],"sn5":[649,476,32,40],"sn6":[682,476,32,40],"sn7":[715,476,32,40],"sn8":[748,476,32,40],"sn9":[781,476,32,40],"sb0":[814,476,32,40],"sb1":[847,476,32,40],"sb2":[880,476,32,40],"sb3":[913,476,32,40],"sb4":[946,476,32,40],"sb5":[979,476,32,40],"sb6":[0,521,32,40],"sb7":[33,521,32,40],"sb8":[66,521,32,40],"sb9":[99,521,32,40],"sg0":[132,521,32,40],"sg1":[165,521,32,40],"sg2":[198,521,32,40],"sg3":[231,521,32,40],"sg4":[264,521,32,40],"sg5":[297,521,32,40],"sg6":[330,521,32,40],"sg7":[363,521,32,40],"sg8":[396,521,32,40],"sg9":[429,521,32,40],"pip1":[462,521,28,28],"pip0":[491,521,28,28],"pipN":[520,521,28,28]};
+const LEDL=[{tens:[332,22],units:[396,22],foul:[272,18],ball:[14,50],pip:106,dp:34,stat:[106,74]},{tens:[20,22],units:[84,22],foul:[178,18],ball:[426,50],pip:346,dp:-34,stat:[176,74]}];
+const LEDQ=[["x",60],["g",70],["b",60],["g",70],["b",70]],LEDDUR=330;
+const LEDS={g:null,sc:[null,null],fl:[{t:0,d:[0,0]},{t:0,d:[0,0]}],nk:[false,false],nkT:[0,0],until:0};
+function ledDraw(){const c=$("sbc");if(!c||typeof G==="undefined"||!G||!G.t)return;const x=c.getContext("2d");x.clearRect(0,0,1240,140);
+ if(!(LEDI.complete&&LEDI.naturalWidth))return;x.imageSmoothingEnabled=false;
+ const S=(k,dx,dy)=>{const m=LEDM[k];if(m)x.drawImage(LEDI,m[0],m[1],m[2],m[3],Math.round(dx),Math.round(dy),m[2],m[3]);};
+ const now=performance.now(),q=G.q;
+ for(const t of [0,1]){const T=G.t[t],ox=t?760:0,L=LEDL[t],pos=!!q&&q.off===t&&!G.over;
+  S(t?"them":"you",ox,0);if(pos)S("glow",ox,0);S(pos?"ball1":"ball0",ox+L.ball[0],L.ball[1]);
+  const sc=Math.max(0,Math.min(99,T.score|0)),tn=Math.floor(sc/10),un=sc%10,F=LEDS.fl[t];
+  let st="n";if(F.t){const el=now-F.t;if(el<LEDDUR){let a=0;for(const [k,d] of LEDQ){if(el<a+d){st=k;break;}a+=d;}}}
+  const dg=(i,n,p)=>{const v=F.d[i]?st:"n";if(v!=="x")S("D"+v+n,ox+p[0],p[1]);};
+  if(tn>0)dg(0,tn,L.tens);dg(1,un,L.units);
+  S("sn"+Math.min(9,T.since|0),ox+L.foul[0],L.foul[1]);
+  if(T.gassed)S("gassed",ox+L.stat[0],L.stat[1]);
+  else if(LEDS.nkT[t]&&now-LEDS.nkT[t]<1500)S("nuclear",ox+L.stat[0],L.stat[1]);
+  else{const n=Math.max(0,Math.min(6,T.e|0));for(let i=0;i<n;i++)S(T.nuke>0?"pipN":"pip1",ox+L.pip+L.dp*i,82);}}
+ S(SOLO?"c11":"c21",490,15);}
+function ledLoop(){ledDraw();if(performance.now()<LEDS.until)requestAnimationFrame(ledLoop);}
+function ledTick(){if(LEDS.g!==G){LEDS.g=G;LEDS.sc=[null,null];LEDS.nk=[false,false];LEDS.fl=[{t:0,d:[0,0]},{t:0,d:[0,0]}];}
+ const now=performance.now();let go=false;
+ for(const t of [0,1]){const T=G.t[t],n=T.score|0,o=LEDS.sc[t];
+  if(o!==null&&n!==o){LEDS.fl[t]={t:now,d:[Math.floor(n/10)!==Math.floor(o/10)?1:0,n%10!==o%10?1:0]};LEDS.until=Math.max(LEDS.until,now+LEDDUR+40);go=true;}
+  LEDS.sc[t]=n;const nk=T.nuke>0;if(nk&&!LEDS.nk[t]){LEDS.nkT[t]=now;LEDS.until=Math.max(LEDS.until,now+1540);go=true;}LEDS.nk[t]=nk;}
+ const T0=G.t[0],T1=G.t[1];const c=$("sbc");if(c)c.setAttribute("aria-label",`You ${T0.score}, them ${T1.score}. Energy ${T0.e}, fouls ${T0.since}.`);
+ if(go)requestAnimationFrame(ledLoop);else ledDraw();}
+LEDI.onload=()=>{try{ledDraw()}catch(e){}};
 let LS=[null,null],LSG=null;
 function render(){
  const q=G.q;
@@ -4159,6 +4195,7 @@ function render(){
  for(const t of [0,1]){const T=G.t[t],e=$("s"+t);e.className="side"+(t?" r":"")+(q.off===t&&!G.over?" on":"");
   const pop=LS[t]!==null&&T.score>LS[t];LS[t]=T.score;
   e.innerHTML=`<i class="pb"></i><div class="nm"><u>${t?"THEM":"YOU"}</u><em${T.gassed?' class="gs"':''}>${T.gassed?"GASSED":`<s>energy </s><s class="a">${ico("energy",11)||"E"}</s>${T.e}${T.nuke>0?' <s class="a">NUCLEAR</s>':""} · <s>fouls </s><s class="a">${ico("whistle",11)||"F"}</s>${T.since}`}</em></div><div class="stk"><b${pop?' class="pop"':""}>${T.score}</b></div>`;}
+ try{ledTick()}catch(e){}
  const cl=$("clutch");cl.hidden=!clutch()||G.over;cl.textContent="CLUTCH TIME";
  $("call").textContent=G.over?G.log[0]:G.phase==="pressure"?"Their ball. Set your defence, then ready up.":describe();
  $("ladderbox").hidden=!(q.off===0&&!G.over&&has(0,"sonny_lightfoot"));
