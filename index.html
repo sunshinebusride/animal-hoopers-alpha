@@ -3494,7 +3494,7 @@ function air(now){
  if(!calm)fxTick(c,dt,now);
 }
 /* ---- court atmosphere: every court gets its own drifting air ---- */
-const FXSET={eddy:[["leaf",16]],avalon:[["leaf",9],["glint",7]],scrapyard:[["dust",22],["gust",1],["wisp",3]],glacial:[["snow",24],["glint",10]],tidepools:[["glint",12]],bluff:[["drizzle",40],["ripple",7]],glasshouse:[["glint",8]],montedoro:[["glint",5]],grove:[["glint",4]],bonsai:[["blossom",22],["glint",8]],shareholders:[["glint",6]],dancehall:[["glint",10]],sunset:[["gull",9]],outback:[["dust",30],["gust",1],["wisp",5]],alpine:[["snow",120]],tropical:[["tide",7],["hib",9],["glint",11],["gull",1]],tokyo:[["blossom",48],["neon",9],["rain",110]],yacht:[["crash",2],["glint",11],["star",1]],underpass:[["drizzle",34],["ripple",6]],citadel:[["ember",46]]};
+const FXSET={eddy:[["leaf",16]],avalon:[["leaf",9],["glint",7]],scrapyard:[["dust",22],["gust",1],["wisp",3]],glacial:[["snow",24],["glint",10]],tidepools:[["glint",12]],bluff:[["drizzle",40],["ripple",7]],glasshouse:[["glint",8]],montedoro:[["glint",5]],grove:[["glint",4]],bonsai:[["blossom",22],["glint",8]],corn:[["dust",30],["gust",1],["wisp",5]],shareholders:[["glint",6]],dancehall:[["glint",10]],sunset:[["gull",9]],outback:[["dust",30],["gust",1],["wisp",5]],alpine:[["snow",120]],tropical:[["tide",7],["hib",9],["glint",11],["gull",1]],tokyo:[["blossom",48],["neon",9],["rain",110]],yacht:[["crash",2],["glint",11],["star",1]],underpass:[["drizzle",34],["ripple",6]],citadel:[["ember",46]]};
 const FXGLINT={bonsai:[2,150,88,104,"#ffffff"],grove:[6,188,130,206,"#e9d4ff"],shareholders:[8,188,130,206,"#fff2c4"],montedoro:[34,168,104,118,"#fff4dc"],glasshouse:[4,190,4,40,"#ffffff"],dancehall:[6,188,128,206,"#ffe2a8"],avalon:[12,140,104,121,"#e4f2ff"],glacial:[14,150,100,121,"#ffffff"],tidepools:[2,150,88,124,"#ffffff"],sunset:[22,150,60,94,"#fff2c0"],tropical:[10,120,66,104,"#ffffff"],yacht:[8,185,66,100,"#ffe9a8"]};
 const FXNEON={tokyo:[80,190,28,104]};
 const LEAFC=["#e3b63e","#c98f2f","#b7ad48","#d9742f","#9fae45","#7fa83a"];
@@ -3556,7 +3556,7 @@ function fxTick(c,dt,now){
     break;}
    case"snow":{p.y+=p.vy*dt;p.ph+=dt*2;p.x+=p.vx*dt;if(p.y>p.fl||p.x<-8){fxP[i]=p=fxSpawn("snow",false);}
     const x=p.x+Math.sin(p.ph)*p.sw,sz=p.big?3:2;R2(x-.5,p.y-.5,sz+1,sz+1,"#3b5a86",.25);R2(x,p.y,sz,sz,"#ffffff",.95);break;}
-   case"dust":{p.x+=p.vx*dt;p.y+=Math.sin(p.t*1.6+p.ph)*p.sw*dt*4;if(p.x>200){fxP[i]=p=fxSpawn("dust",false);}R2(p.x,p.y,1,1,venue==="outback"?"#ffd9a0":"#ffe0b0",p.al);break;}
+   case"dust":{p.x+=p.vx*dt;p.y+=Math.sin(p.t*1.6+p.ph)*p.sw*dt*4;if(p.x>200){fxP[i]=p=fxSpawn("dust",false);}R2(p.x,p.y,1,1,(venue==="outback"||venue==="corn")?"#ffd9a0":"#ffe0b0",p.al);break;}
    case"wisp":{p.x+=p.vx*dt;p.y+=Math.sin(p.t*3+p.ph)*p.sw*dt*5;if(p.x>200){fxP[i]=p=fxSpawn("wisp",false);}R2(p.x,p.y,3,1,"#c89a4a",.7);R2(p.x+3,p.y+1,1,1,"#8a6a2a",.6);break;}
    case"firefly":{p.a+=(Math.random()-.5)*dt*5;p.x+=Math.cos(p.a)*10*dt*p.sp;p.y+=Math.sin(p.a)*7*dt*p.sp;if(p.x<4||p.x>191)p.a+=Math.PI;if(p.y<100||p.y>196)p.a+=Math.PI;
     const g=Math.max(0,Math.sin(p.t*p.sp*2.2+p.ph));R2(p.x-1,p.y-1,3,3,"#ffd86b",g*.25);R2(p.x,p.y,1,1,"#fff6c0",.3+g*.7);break;}
