@@ -3335,13 +3335,13 @@ function sigTick(dt,now){
   c.globalAlpha=1;
   const dc=(n,i,x,y,body)=>{const m=NVM[n][i];if(!m||!ok(NVCAR))return;const a=body?NVM.Fc[i]:[m[3],m[4]];c.drawImage(NVCAR,m[0],0,m[1],m[2],Math.round(x-a[0]),Math.round(y-a[1]),m[1],m[2]);};
   const low=n=>NVM[n][0][2]-NVM[n][0][4];             /* anchor to underside of the car */
-  const yOn=(n,ph)=>K.deck-1-low(n)+Math.sin(T*4.2+ph)*.55;  /* hovering just above the road */
+  const yOn=(n,ph)=>K.deck-4-low(n)+Math.sin(T*4.2+ph)*.55;  /* hovering just above the road */
   if(!calm){
    if(!N.ev){N.t-=dt;if(N.t<=0){const r=Math.random();
      if(r<.1){const sa=NVM.A[0],va=NVM.B[0];const cx=K.sx+3,vx=cx-sa[3]-(va[1]-va[3])+1.5; /* noses from the clean A/B frames: the crash frames carry sparks */
-      const vs=K.cl-9,ss=K.cr+9,v=20,tv=(vx-vs)/v,ts=(ss-cx)/v;
+      const vs=K.cl-9,ss=K.cr+9,v=28,tv=(vx-vs)/v,ts=(ss-cx)/v;
       N.ev={k:"crash",t:0,v,vs,ss,cx,vx,T0:Math.max(tv,ts),dv:Math.max(0,ts-tv),ds:Math.max(0,tv-ts),vp:Math.random()*6,sp:Math.random()*6};}
-     else{const A=Math.random()<.7;N.ev={k:"glide",n:A?"A":"B",dir:A?-1:1,x:A?K.cr+9:K.cl-9,v:A?fr_(22,28):fr_(16,21),ph:Math.random()*6,t:0};}}}
+     else{const A=Math.random()<.7;N.ev={k:"glide",n:A?"A":"B",dir:A?-1:1,x:A?K.cr+9:K.cl-9,v:A?fr_(34,42):fr_(26,32),ph:Math.random()*6,t:0};}}}
    else if(N.ev.k==="glide"){const e=N.ev;e.t+=dt;e.x+=e.v*e.dir*dt;if(e.x<K.cl-12||e.x>K.cr+12){N.ev=null;N.t=fr_(3,8);}}
    else{const e=N.ev;e.t+=dt;if(e.done){N.ev=null;N.t=fr_(4,9);}}}
   c.save();c.beginPath();c.rect(Math.round(K.cl),0,Math.round(K.cr-K.cl),215);c.clip();
