@@ -3956,7 +3956,7 @@ function describe(){
 }
 /* ---------- the card rack: three cards on the sideline, turned over to their ability panels ---------- */
 let rsel=0,passMode=false,rackQ=null,rackH=-1,abMsg="";
-const PTS={drive:2,jumper:2,three:3,post:2},SHN={drive:"Drive",jumper:"Jumper",three:"Three",post:"Post"};
+const PTS={drive:2,jumper:2,three:3,post:2},SHN={drive:"Drive",jumper:"Jumper",three:"Three",post:"Post"},SHL={drive:"DRIVE",jumper:"SHOOT",three:"THREE",post:"POST SHOT"};
 const ICK=["post", "callforscreen", "pass", "shoot", "drive", "jumper", "three", "screen", "roll", "pop", "handoff", "backdoorcut", "ready", "cancel", "energy", "whistle", "gassed", "stunned", "flattened", "hot", "cold", "clutch", "open", "doubled", "helpdefence", "energyfull", "energyempty", "foulpip", "chargepip", "chargeempty", "illegalscreen", "ejected", "firststep", "stocks", "attacktherim", "secondchance", "glasscleaner", "bullyball", "floorgeneral", "trafficcop", "triplethreat", "bunches", "catchfire", "motor", "wingspan", "springback", "footwork", "secondbite", "gogetit", "gotit", "hover", "rushhour", "hitthejets", "pumpfakeeleven", "flareup", "fullsquawk", "controlfreak", "slipanddish", "outoftheblue", "upandunder", "badshot", "snappingjaws", "multiball", "blockoutthesun", "eightleggedfadeaway", "martiallaw", "stillwaters", "twostrides", "fullstride", "thebeautifulgame", "extrapass", "fullhouse", "intotheblack", "rimwrecker", "workhardplayhard", "badlook", "iceveins", "wildchild", "hothead", "shortfuse", "sweetspot", "chemistry", "stepback", "nonchalant", "hivecollective", "blendin", "pinch", "bigscaryarms", "stubborn", "snackbreak", "warmup", "mine", "orderup", "zerogravity", "whatmiss", "repeatafterme"];
 const ICA={andone:"whistle",cosmicglass:"glasscleaner",toxicglass:"glasscleaner",grabandgo:"fullstride",holdtheline:"helpdefence",immovableobject:"stubborn",rooted:"stubborn",longreach:"wingspan",moveover:"secondchance",postertime:"rimwrecker",posterorbust:"rimwrecker",bullyball:"bullyball",
  out:"ejected",posting:"post",screening:"screen",screenup:"screen"};
@@ -4031,7 +4031,8 @@ function chipShot(i,type){
 function tileShot(i,type){
  const l=look(0,i,type),why=boosts(0,i,type),st=shotState(0,i),hue=Math.round(l.heat*128);
  const tg=(type==="three"||type==="jumper")?" · "+st:"";
- return `<button class="tl tl-shot tl-img${why.length?" boost":""}" data-p="${i}" data-shot="${type}" aria-label="${SHN[type]}" title="${why.join(", ")}" style="--th:${hue};--bi:url(ico/btn_${type}.webp)"><span class="ts">${l.word} · ${PTS[type]}pt${tg}</span></button>`;
+ const v=Math.round(odds(0,i,type)); /* 27 Dec (Sam): one tile style; the odds tint the panel red to green, the % sits on the tile, a boost is a small arrow badge */
+ return `<button class="tl tl-shot tl-img tnt tnl${why.length?" boost":""}" data-p="${i}" data-shot="${type}" aria-label="${SHL[type]} ${v}%" title="${why.join(", ")}" style="--th:${hue};--tbg:hsl(${hue} 62% 72%);--bi:url(ico/btn_${type}_nt.webp)"><span class="tnm">${SHL[type]}</span><span class="tpc">${v}%</span>${why.length?`<span class="tbo">▲</span>`:""}<span class="ts">${l.word} · ${PTS[type]}pt${tg}</span></button>`;
 }
 function stamBar(){const T=G.t[0];const left=Math.ceil((100-T.fat)/5);return `<span class="fb st${T.gassed?" gassed":""}" title="${T.gassed?"Gassed":"Team stamina"}">${Array.from({length:20},(_,k)=>`<i class="${k<left?(left>=14?"g":left>=8?"y":"r"):""}"></i>`).join("")}</span>`}
 function tilesHTML(absL,setrow,acts){
@@ -4065,11 +4066,11 @@ function rowHTML(i){
     setrow+=tb("jab","JAB STEP",canJab(0),JS.cost+" energy · "+jabPct(0)+"%");
     setrow+=tb("bump","BUMP",canBump(0),BP.cost+" energy · foul "+bumpFoulPct(0)+"%");
     setrow+=tb("bd","BACK DOWN",canBD(0),bdCost(0)+" energy");}
-   else if(q.turn==="full"){const ok=canScreen(0);acts+=`<button class="tl tl-act tl-img screen" data-p="${i}" data-act="screen" aria-label="Screen" style="--bi:url(ico/btn_screen.webp)" ${ok?"":"disabled"}><span class="ts">${ok?"either mate":q.setUsed?"used":q.passes?"pre-pass only":"no mate"}</span></button>`;}
+   else if(q.turn==="full"){const ok=canScreen(0);acts+=`<button class="tl tl-act tl-img screen tnt tnl" data-p="${i}" data-act="screen" aria-label="Screen" style="--bi:url(ico/btn_screen_nt.webp)" ${ok?"":"disabled"}><span class="tnm">SCREEN</span><span class="ts">${ok?"either mate":q.setUsed?"used":q.passes?"pre-pass only":"no mate"}</span></button>`;}
   }else{const ok=canPostP(0,i),cp=canPass(0,i);
-   acts+=`<button class="tl tl-act tl-img pass" data-p="${i}" data-act="callpass" aria-label="Call pass" style="--bi:url(ico/btn_callpass.webp)" ${cp?"":"disabled"}><span class="ts">${cp?"risk "+risk(0,i)+"%":"can't pass"}</span></button>`;
-   if(canLob(0,i))acts+=`<button class="tl tl-act tl-img tl-blank hasic one lob" data-p="${i}" data-act="lob" aria-label="Lob" style="--fk:10.5"><span class="aic" style="--c:3;--r:5"></span><span class="tnm">LOB</span><span class="ts">alley-oop ${lobPct(0,i)}%</span></button>`;
-   acts+=`<button class="tl tl-act tl-img post" data-p="${i}" data-act="post" aria-label="Post up" style="--bi:url(ico/btn_post_up.webp)" ${ok?"":"disabled"}><span class="ts">${ok?(isBig(0,i)?"before the shot":FW.cost+" energy"):q.turn==="reduced"?"not on rebound":q.setUsed?"set used":q.passes?"pre-pass only":isBig(0,i)?"":"bigs only"}</span></button>`;}
+   acts+=`<button class="tl tl-act tl-img pass tnt tnl" data-p="${i}" data-act="callpass" aria-label="Call pass" style="--bi:url(ico/btn_callpass_nt.webp)" ${cp?"":"disabled"}><span class="tnm">CALL PASS</span><span class="ts">${cp?"risk "+risk(0,i)+"%":"can't pass"}</span></button>`;
+   if(canLob(0,i))acts+=`<button class="tl tl-act tl-img tl-blank hasic one lob tnt" data-p="${i}" data-act="lob" aria-label="Lob ${lobPct(0,i)}%" style="--fk:10.5;--bi:url(ico/btn_blank_nt.webp);--tbg:hsl(${Math.round(clamp((lobPct(0,i)/50-.65)/.8,0,1)*128)} 62% 72%)"><span class="aic" style="--c:3;--r:5"></span><span class="tnm">LOB</span><span class="tpc">${lobPct(0,i)}%</span><span class="ts">alley-oop ${lobPct(0,i)}%</span></button>`;
+   acts+=`<button class="tl tl-act tl-img post tnt tnl" data-p="${i}" data-act="post" aria-label="Post up" style="--bi:url(ico/btn_post_up_nt.webp)" ${ok?"":"disabled"}><span class="tnm">POST UP</span><span class="ts">${ok?(isBig(0,i)?"before the shot":FW.cost+" energy"):q.turn==="reduced"?"not on rebound":q.setUsed?"set used":q.passes?"pre-pass only":isBig(0,i)?"":"bigs only"}</span></button>`;}
  }
  const role=q.off===0?(ball?"HAS BALL":"OFF BALL"):"DEFENCE";
  const tgt=G.phase==="you"&&q.off===0&&!G.over&&!ball&&canPass(0,i)?`<span class="pt">➜ ${risk(0,i)}%</span>`:"";
@@ -6069,6 +6070,15 @@ html body.playing .tl .tnm>i{font-style:normal;display:inline-block;white-space:
 html body.playing .tl .tnm.mq{justify-content:flex-start!important;overflow:hidden!important;text-align:left!important}
 html body.playing .tl .tnm.mq>i{padding:0 1px;animation:tnmq var(--mqd,4s) ease-in-out infinite alternate}
 @keyframes tnmq{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mqx,0))}}
+
+/* 27 Dec (Sam): frames mean ALWAYS ON / ACTIVE / COOLDOWN only. Shot tiles share one gold tile; the odds tint the panel (red to green), the % sits top-left, a boost is a small arrow top-right. Screen, post up and call pass stay plain cream. Names are live text like the ability tiles. */
+html body.playing .tl.tl-img.tnt{background:var(--bi) center/100% 100% no-repeat,linear-gradient(var(--tbg,#fbecbf),var(--tbg,#fbecbf)) 50% 28%/88% 66% no-repeat!important;filter:none!important;outline:0!important;box-shadow:none!important;container-type:inline-size;position:relative}
+html body.playing .tl.tl-img.tnt.boost{filter:none!important;box-shadow:none!important;outline:0!important}
+html body.playing .tl.tl-img.tnt:disabled{filter:grayscale(.75)!important;opacity:.5}
+html body.playing .tl.tnl>.tnm{position:absolute;top:calc(50% + 29cqw);height:16cqw;left:10%;width:80%;display:flex;align-items:center;justify-content:center;font:800 11.5cqw/1 var(--body);color:#1e0c33;text-shadow:none;white-space:nowrap;overflow:hidden;letter-spacing:0;z-index:2;pointer-events:none}
+html body.playing .tl.tnt>.tpc{position:absolute;left:5%;top:8%;z-index:3;padding:2cqw 2.5cqw 1.5cqw;border-radius:3px;background:#1e0c33f0;color:#fff;font:400 12.5cqw/1 "Press Start 2P",monospace;pointer-events:none;letter-spacing:-1px;box-shadow:0 0 0 1px #000}
+html body.playing .tl.tnt>.tbo{position:absolute;right:9%;top:11%;z-index:3;width:14cqw;height:14cqw;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#1e0c33e0;color:#ffd24d;font:400 9cqw/1 'Press Start 2P',monospace;pointer-events:none}
+html body.playing .tl.tnt>.ts{display:none!important}
 
 /* ===== animated HOOPERDEX logo (Chat's Hooperverse pack) ===== */
 html body #mast{position:relative;overflow:hidden;padding:26px 0 30px;margin-bottom:-4px}
