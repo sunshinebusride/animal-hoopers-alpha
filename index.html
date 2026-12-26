@@ -2330,12 +2330,12 @@ const lobPct0=(t,i)=>{const c=P(t,i).c,ps=G.q&&G.q.h!==undefined&&P(t,G.q.h)?P(t
 const canLob=(t,i)=>canLob0(t,i)||ggiOk(t,i);
 const lobPct=(t,i)=>{const gg=!canLob0(t,i)&&ggiOk(t,i);return clamp(lobPct0(t,i)+(gg?AB.ggi:0)+(hasB(P(t,i).c,"Got It")?AB.gotIt:0),LOBN.min,gg?90:85);};
 function doLob(i){const _gg=!canLob0(G.q.off,i)&&ggiOk(G.q.off,i);
- const q=G.q,off=q.off,h=q.h,a=P(off,i),p=P(off,h),di=defIdx(off,i),v=lobPct(off,i),made=Math.random()*100<v;
+ const q=G.q,off=q.off,h=q.h,a=P(off,i),p=P(off,h),di=defIdx(off,i),v=lobPct(off,i),lr=Math.random()*100,made=lr<v,dunk=made&&lr<v*LOBDK;
  q.lobUsed=true;if(_gg)ggiUse(off);tire(off,5);stat(off,i,"fga");mShot(off,"drive",false,0);
- ev({k:"lob",off,h,s:i,di,made});
+ ev({k:"lob",off,h,s:i,di,made,dunk});
  log(`${p.c.short} lobs it up for ${a.c.short}.`);
  if(made){G.t[off].score+=2;mShot(off,"drive",true,2);{const m=MT();m.att[off].drive--;mAdd(m.mk[off],"lob");}stat(off,i,"pts",2);stat(off,i,"fgm");stat(off,h,"ast");G.t[0].since=G.t[1].since=0;a.streak=(a.streak||0)+1;a.mood=Math.min(3,(a.mood||0)+1);
-  log(`${a.c.short} finishes the alley-oop. +2`);ev({k:"pop",text:"ALLEY-OOP! +2",bad:off===1});if(!checkWin())newPoss(off,"make");return;}
+  log(`${a.c.short} ${dunk?"slams":"finishes"} the alley-oop. +2`);ev({k:"pop",text:dunk?"ALLEY-OOP SLAM! +2":"ALLEY-OOP! +2",bad:off===1});if(!checkWin())newPoss(off,"make");return;}
  a.streak=0;log(`${a.c.short} can't finish the lob.`);ev({k:"pop",text:"NO GOOD",bad:off===0});rebound("drive",null,false);
 }
 function shoot(type){
@@ -2852,6 +2852,10 @@ async function playQueue(g){
    sc.face=1;hh.face=1;hh.pose="pass";b.held=hh;
    const cut=Promise.all([move(sc,tx,ty,640),move(sd,tx+22,ty+6,660)]);
    await sleep(260);
+   if(e.dunk){ /* 27 Dec (Sam): alley-oop dunk. He takes off as the lob goes up and catches it at the top, straight into the dunk */
+    await cut;sd.pose="jump";const dj=jump(sd,34,460);sleep(160).then(()=>{hh.pose=null;});
+    await dunkAnim(sc,b,g,true);await dj;sc.pose=null;sd.pose=null;sc.tilt=0;
+   }else{
    const ps=fly({x:bx,y:by},520,46);
    await sleep(160);hh.pose=null;
    await cut;
@@ -2863,6 +2867,7 @@ async function playQueue(g){
    if(e.made){rattle=performance.now();await fly({x:RIM.x,y:RIM.y+60},220,0);}
    else{rockT=performance.now()+120;await fly({x:RIM.x-30-Math.random()*20,y:RIM.y-22},220,18);}
    await Promise.all([up,dj]);sc.pose=null;sd.pose=null;sc.tilt=0;
+   }
   }
   else if(e.k==="post"){
    const pa=A(e.off,e.i),pd=A(1-e.off,e.i);popText("POST UP",e.off===1);
@@ -2921,19 +2926,22 @@ async function playQueue(g){
   }
  }
 }
-let rimDip=0;const DUNKK=.25; /* share of a drive's make chance that comes out as a dunk. Claude's pick, not approved */
+let rimDip=0;const DUNKK=.25,LOBDK=.4; /* LOBDK: share of a lob's make chance that becomes an alley-oop dunk. Claude's pick, not approved */ /* share of a drive's make chance that comes out as a dunk. Claude's pick, not approved */
 /* 26 Dec: each hooper's dunk frame and the top of his forward (rim-side) hand in it, as fractions of his height. Measured from the sprites by dunk_hand.py */
 const DUNKH={"tranquil_moon":["jump",0.594,1.098],"aqua_profunda":["jump",0.663,1.263],"ronnie_nightingale":["layup",0.378,1.298],"magellan_humboldt":["jump",0.404,1.161],"lamar_isola":["jump",0.408,1.086],"kramus_blade":["shot_release",0.131,1.263],"perseus_ironfist":["jump",0.542,1.269],"zhen_qing":["jump",0.358,1.067],"kieff_kingsley":["jump",0.223,1.078],"silo_constantine":["jump",0.401,1.344],"wuboy_skyfire":["jump",0.495,1.115],"werner_hammerhart":["jump",0.304,1.128],"osiris_phantasm":["jump",0.639,1.246],"tigre_bambolero":["jump",0.452,1.023],"ocillarus_rex":["jump",0.352,0.967],"sonny_lightfoot":["shot_release",0.425,1.224],"chaith_sweetberry":["jump",0.303,1.016],"rusty_saint_peppercorn":["jump",0.457,1.163],"white_lightning":["jump",0.327,1.166],"levi_kahuna":["layup",0.39,1.082],"flamingo_fade":["layup",0.568,1.203],"abyss":["jump",0.433,1.064],"tsunami_jones":["jump",0.313,1.149],"lady_hellmouth":["jump",0.426,1.0],"frankie_colossus":["jump",0.257,1.254],"pepito_curazon":["jump",0.452,1.158],"ousado_infinitum":["jump",0.517,1.144],"faustus_kazan":["jump",0.53,1.308],"majestic_tyrell":["jump",0.498,1.222],"gallopagos_prime":["layup",0.612,1.037],"indigo_starfall":["jump",0.54,1.2],"vic_venom":["layup",0.607,1.293],"field_marshal_horatio_stampede":["shot_release",0.443,1.061],"alabaster_swansong":["layup",0.514,1.109],"the_old_growth":["jump",0.421,1.184],"hercules_mero":["jump",0.361,0.913],"bulk_universalis":["jump",0.411,1.092],"young_kilowatt":["jump",0.47,1.069],"nigel_mandible":["jump",0.346,1.007],"desert_rose":["jump",0.317,1.131],"zebedee_allsorts":["jump",0.492,1.047],"wally_pivot":["jump",0.302,1.039],"hamlet_von_bankshot":["jump",0.477,1.17],"percival_highfeather":["follow_through",0.427,0.946],"bobert_carmichael":["jump",0.432,1.199],"dangelo_morningstar":["jump",0.629,1.227],"magnus_mosis":["jump",0.217,1.055],"barnaby_blubberstone":["jump",0.368,0.932],"octavius_inkwell":["jump",0.198,1.158],"norbert_pickenroll":["jump",0.711,1.114],"ramses_van_poltergeist":["jump",0.324,0.997],"angus_featherhoof":["jump",0.307,0.955],"puffin_chuff_legend":["jump",0.346,1.076],"buckets_beauregard":["jump",0.063,1.073],"vinnie_quickfix":["jump",0.391,1.121],"boomer_rimshatter":["layup",0.369,1.024],"howlin_hades":["follow_through",0.365,1.251],"daryl_goldcrest":["jump",0.308,0.995],"brutus_asphyxia":["jump",0.604,1.205],"ignatius_vivaldi":["jump",0.364,1.22],"spiro_adamantis":["jump",0.588,1.148],"salacio_montaigne":["jump",0.202,0.977],"honeycutt_bonneville":["jump",0.564,1.085],"bebe_mentindo":["jump",0.342,0.943],"remus_voltaire":["jump",0.549,1.238],"clara_hexagona":["shot_release",0.29,0.946],"epsilon_buenaventura":["jump",0.404,1.197],"kid_cosmos":["jump",0.348,1.064],"fathom":["jump",0.562,1.196],"tempus_laguna":["jump",0.447,1.158],"tychus_imperator":["jump",0.27,1.232],"meridian":["jump",0.32,1.012],"lancelot_lockbucket":["jump",0.346,1.106],"lancelot_milkthistle":["jump",0.541,1.214],"timothy_tugger":["jump",0.189,0.986],"joey_bangarang":["jump",0.223,1.039],"big_baby_gorgonzola":["jump",0.361,0.993],"gravy_strongs":["jump",0.416,1.037],"don_falcone":["jump",0.554,1.329],"sirene_quill":["jump",0.347,1.0],"doug_cascadia":["jump",0.51,1.016],"saul_sapphire":["jump",0.504,1.118],"panama_pacha":["jump",0.571,1.255],"everett_longshanks":["jump",0.354,1.062],"miles_afterburn":["jump",0.306,1.11],"ulysses_j_rockfort":["jump",0.358,0.988]};
-async function dunkAnim(a,b,g){
+async function dunkAnim(a,b,g,oop){
  const {h}=size(a),D=DUNKH[a.c.id],OV=D&&a.s&&a.s.f&&a.s.f[D[0]]?D[0]:hasF(a,"jump")?"jump":"layup",[fx,fy]=D?[D[1],D[2]]:[(BALL[OV]||[.1,1.14])[0],(BALL[OV]||[.1,1.14])[1]+.06];
  const hand=()=>({x:a.x+a.face*fx*h,y:a.y-a.z-fy*h}),x0=a.x,z0=a.z||0,xr=RIM.x-9-a.face*fx*h,BX=8,BY=7;
  const zTop=clamp(a.y-fy*h-(RIM.y-16),24,250),dip=1.8,grip=12;
- b.held=a;b.lock=true;a.pose="layup";
+ let bf=null;
+ if(oop){bf=fly({x:xr+a.face*fx*h+a.face*BX,y:a.y-zTop-fy*h+BY},700,40,0);}else{b.held=a;b.lock=true;}
+ a.pose="layup";
  await tween(250,k=>{const q=Math.sin(k*Math.PI/2);a.z=z0+(zTop*.7-z0)*q;a.x=x0+(xr-x0)*q*.3;});
  if(g!==gen){b.lock=false;return;}
  const h0=handPos(a);a.pose=OV; /* the slow bit. The ball glides from the layup hand up onto the dunking hand instead of snapping */
- b.held=null;b.x=h0.x;b.y=h0.y;
- await tween(460,k=>{const q=1-(1-k)*(1-k);a.z=zTop*(.7+.3*q);a.x=x0+(xr-x0)*(.3+.7*q);const hp=hand(),m=Math.min(1,k/.35),e=m*m*(3-2*m);b.x=h0.x+(hp.x+a.face*BX-h0.x)*e;b.y=h0.y+(hp.y+BY-h0.y)*e;});
+ if(!oop){b.held=null;b.x=h0.x;b.y=h0.y;}
+ await tween(460,k=>{const q=1-(1-k)*(1-k);a.z=zTop*(.7+.3*q);a.x=x0+(xr-x0)*(.3+.7*q);if(oop)return;const hp=hand(),m=Math.min(1,k/.35),e=m*m*(3-2*m);b.x=h0.x+(hp.x+a.face*BX-h0.x)*e;b.y=h0.y+(hp.y+BY-h0.y)*e;});
+ if(bf)await bf;
  if(g!==gen){b.lock=false;return;}
  const hp=hand(),bx=hp.x+a.face*BX,by=hp.y+BY,r0=b.r||0;b.x=bx;b.y=by;
  const ball=(async()=>{await sleep(50);await tween(230,k=>{b.x=bx+(RIM.x-bx)*k;b.y=by+(RIM.y+16-by)*k*k;b.r=r0;});rattle=performance.now();b.lock=false;await tween(180,k=>{b.y=RIM.y+16+44*k;b.r=r0-240*k;});})();
