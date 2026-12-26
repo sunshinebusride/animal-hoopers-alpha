@@ -3225,7 +3225,7 @@ function sigInit(){
  if(venue==="tidepools"){SIG.steamT=[0,.5,.9,.3];SIG.mist=[];}
  if(venue==="bluff"){SIG.bm={i:0,t:0};SIG.wv={st:0,wait:fr_(2,4),i:0,t:0};SIG.mist=[];}
  if(venue==="bonsai"){SIG.bsp=[];}
- if(venue==="factory"){SIG.af={lt:0,t:fr_(5,12),seq:null,k:0,ft:0,fl:{st:0,t:fr_(8,20),f:0,ft:0,d:.14,rdy:false},o1:Math.random()*8,o2:Math.random()*8};}
+ if(venue==="factory"){SIG.af={lt:0,t:fr_(5,12),seq:null,k:0,ft:0,fl:{st:0,t:fr_(8,20),f:0,ft:0,d:.14,rdy:false},o1:Math.random()*8,o2:Math.random()*8,hz:[],hs:0};for(let i=0;i<90;i++)afHaze(SIG.af,.1);}
  if(venue==="nova"){SIG.nv={a:0,u:0,d:fr_(.8,1.6),ev:null,t:fr_(1.5,4),rat:{st:0,t:fr_(5,12)}};}
  if(venue==="corn"){SIG.cw={st:0,t:fr_(4,9),f:0,ft:0,x:0,y:0,seq:null,k:0};}
  if(venue==="grove"){SIG.gm={L:{st:0,t:fr_(2,5),f:0},R:{st:0,t:fr_(6,10),f:0}};SIG.gwp={L:0,R:fr_(0,1)};SIG.sp=[];SIG.spn=fr_(.5,2);}
@@ -3251,6 +3251,29 @@ const CROWP=[12.2,52.4];
    crossfade: normal light most of the time, with short irregular faults every 6-16 s and a quick recovery, now and then a dark beat.
    Two wreck piles smoulder on loop (robotic arm, burning heap). Rarely, the broken flamingo automaton struggles up, loses an arm
    and collapses; it rests on the last frame for a long while, and its reset is hidden inside a dark beat. Atmosphere only. */
+/* 26 Dec (Sam): slow billowing haze off the wreckage, using the bog-stink clouds re-tinted (ico/factory_smoke.webp:
+   row 1 grey-violet smoke, row 2 ember-lit). Clouds rise from the two piles and a few spots along the rubble, lit warm
+   by the fires as they leave, cooling to smoke as they climb, swelling through the four billow frames and fading. */
+const AFSM=new Image();AFSM.src="ico/factory_smoke.webp";
+const AFSRC=[[50.9,110,3],[133.7,110,3],[72,112,1],[112,111,1],[150,112,.8],[30,113,.6]];
+function afHaze(A,dt){
+ A.hs-=dt;
+ while(A.hs<=0&&A.hz.length<22){A.hs+=fr_(.6,1.1);
+  let tot=0;for(const q of AFSRC)tot+=q[2];let r=Math.random()*tot,q=AFSRC[0];for(const z of AFSRC){r-=z[2];if(r<=0){q=z;break;}}
+  A.hz.push({x:q[0]+fr_(-5,5),y:q[1]+fr_(-2,2),age:0,life:fr_(7,10),vy:-fr_(1.5,2.4),vx:fr_(-.6,1.2),ph:Math.random()*6.3,fi:Math.floor(Math.random()*4),fl:Math.random()<.5,pk:fr_(.38,.55)});}
+ for(const p of A.hz){p.age+=dt;p.y+=p.vy*dt;p.x+=(p.vx+Math.sin(p.age*.4+p.ph)*.8)*dt;}
+ A.hz=A.hz.filter(p=>p.age<p.life);
+}
+function afHazeDraw(c,A){
+ if(!(AFSM.complete&&AFSM.naturalWidth))return;
+ for(const p of A.hz){const u=p.age/p.life,a=Math.min(1,u*5,(1-u)*2.2)*p.pk,w=Math.max(0,1-u*2.4),f=(p.fi+Math.floor(p.age/.9))%4;
+  const x=Math.round(p.x-24),y=Math.round(p.y-26);
+  const one=(row,al)=>{if(al<=.01)return;c.globalAlpha=al;
+   if(p.fl){c.save();c.translate(x+48,y);c.scale(-1,1);c.drawImage(AFSM,f*49,row*32,48,32,0,0,48,32);c.restore();}
+   else c.drawImage(AFSM,f*49,row*32,48,32,x,y,48,32);};
+  one(0,a*(1-w*.8));one(1,a*w);}
+ c.globalAlpha=1;
+}
 const AFLT=new Image();AFLT.src="ico/factory_lt.webp";const AFA=new Image();AFA.src="ico/factory_arm.webp";
 const AFH=new Image();AFH.src="ico/factory_heap.webp";const AFF=new Image();AFF.src="ico/factory_fla.webp";
 const AFM={arm:[[0,43,20,21.09,19.89],[44,44,22,22.09,21.89],[89,44,27,22.09,26.89],[134,43,31,21.09,30.89],[178,43,34,21.09,33.89],[222,44,33,22.09,32.89],[267,44,32,22.09,31.89],[312,44,26,22.09,25.89]],heap:[[0,43,21,21.95,21.4],[44,43,23,21.95,23.4],[88,42,27,20.95,27.4],[131,44,33,21.95,33.4],[176,43,33,21.95,33.4],[220,43,33,21.95,33.4],[264,43,31,21.95,31.4],[308,44,22,21.95,22.4]],fla:[[0,27,14,13.49,14.48],[28,26,15,13.49,15.48],[55,27,16,13.49,16.48],[83,27,17,13.49,17.48],[111,27,18,13.49,18.48],[139,26,20,13.49,20.48],[166,27,22,13.49,22.48],[194,27,27,13.49,24.48],[222,27,25,13.49,25.48],[250,27,26,13.49,26.48],[278,27,27,13.49,27.48],[306,27,28,13.49,28.48],[334,26,27,13.49,27.48],[361,26,28,13.49,28.48],[388,27,29,13.49,29.48],[416,27,29,13.49,29.48],[444,26,29,13.49,29.48],[471,26,29,13.49,29.48],[498,26,29,13.49,29.48],[525,26,29,13.49,29.48],[552,26,29,13.49,29.48],[579,26,29,13.49,29.48],[606,27,29,13.49,29.48],[634,26,29,13.49,29.48],[661,26,30,13.49,29.48],[688,26,30,13.49,29.48],[715,26,28,13.49,27.48],[742,26,26,13.49,25.48],[769,26,23,13.49,22.48],[796,26,19,13.49,18.48],[823,26,17,13.49,16.48],[850,27,17,13.49,16.48]]};
@@ -3351,6 +3374,7 @@ function sigTick(dt,now){
   const dr=(im,key,f)=>{const m=AFM[key][f],p=AFP[key];if(!m||!ok(im))return;c.globalAlpha=1;c.drawImage(im,m[0],0,m[1],m[2],Math.round(p[0]-m[3]),Math.round(p[1]-m[4]),m[1],m[2]);};
   dr(AFA,"arm",calm?0:Math.floor(T*7+A.o1)%8);
   dr(AFH,"heap",calm?0:Math.floor(T*6.5+A.o2)%8);
+  if(!calm)afHaze(A,dt);afHazeDraw(c,A);
   const F=A.fl;
   if(!calm){
    if(F.st===0){F.t-=dt;if(F.t<=0){F.st=1;F.f=0;F.ft=0;F.d=fr_(.1,.19);}}
