@@ -3259,49 +3259,63 @@ const CROWP=[12.2,52.4];
    small ones; the top row of four: a slender one. Then a misty rainforest drizzle, drips off the roots and ledges, ripples in
    the puddles and low mist along the wall foot. Timings and sizes are Claude's picks, not approved. */
 const EFMASK=new Image();EFMASK.src="ico/earth_mask.png";const EFMIST=new Image();EFMIST.src="ico/earth_mist.webp";
-const EFA={"standard_62": [44, 5, 21.78, 2.17], "standard_310": [217, 25, 108.88, 11.84], "slender_38": [26, 3, 13.18, 1.07], "slender_62": [44, 5, 21.78, 2.17], "stout_240": [174, 33, 86.9, 16.98]};const EFI={};for(const k in EFA){EFI[k]=new Image();EFI[k].src="ico/worm_"+k+".webp";}
-const EFP=[{"tag": "lower", "a": "standard_310", "p0": [9.0, 101.7], "p1": [149.22, 99.0], "v": 3.0}, {"tag": "big", "a": "stout_240", "p0": [90.0, 69.1], "p1": [134.0, 69.1], "v": 2.4}, {"tag": "midA", "a": "slender_62", "p0": [25.38, 42.3], "p1": [48.42, 43.56], "v": 2.2, "small": 1, "hx": [25.38, 48.42]}, {"tag": "midB", "a": "standard_62", "p0": [26.82, 61.02], "p1": [47.7, 60.84], "v": 2.4, "small": 1, "hx": [26.82, 47.7]}, {"tag": "top", "a": "slender_38", "p0": [92.52, 20.52], "p1": [142.38, 20.34], "v": 2.0, "small": 1, "hx": [92.52, 101.88, 127.26, 142.38]}];
+const EFA={"standard_310":[217,25,108.88,11.84],"stout_240":[174,33,86.9,16.98],"slender_38":[26,3,13.18,1.07]};
+const EFI={};for(const k in EFA){EFI[k]=new Image();EFI[k].src="ico/worm_"+k+".webp";}
+const EFSH=new Image();EFSH.src="ico/earth_shade.png";
+/* 15:29 (Sam): fewer at once; large worms only in the 3 large mouths, small worms only at the 5 smallest holes; shadows in the mouths */
+const EFH={h2:[92.52,21.42],h3:[101.88,20.16],h4:[127.26,21.6],h5:[104.58,29.7],h8:[48.42,43.56]};
+const EFBIG=[{a:"standard_310",p0:[9.0,101.7],p1:[149.22,99.0],v:3.0},{a:"stout_240",p0:[90.0,69.1],p1:[134.0,69.1],v:2.4}];
+const EFSM=[["h2","h3"],["h3","h4"],["h2","h4"],["h3","h5"],["h8",null]];   /* null: peek out of the hole and go back in */
 const EFDRIP=[[9,27],[13,22],[30,8],[52,14],[72,52],[96,8],[122,12],[20,72],[118,84],[138,82],[46,46],[86,40]];
 const EFPUD=[[10,186,5,1.5],[170,176,8,2],[140,116,7,1.5],[8,116,5,1]];
+const EFMAX=3;
 let EFL=null;
 function efInit(){const S={w:[],r:[],dr:[],rp:[],mi:[],ms:0};
- for(const q of EFP){const dx=q.p1[0]-q.p0[0],dy=q.p1[1]-q.p0[1],D=Math.hypot(dx,dy),a=EFA[q.a];
-  const w={q,D,ux:dx/D,uy:dy/D,ang:Math.atan2(dy,dx),L:a[0],wait:0,ph:Math.random()*16};efStart(w,true);S.w.push(w);}
+ EFBIG.forEach((q,i)=>S.w.push({big:1,q,a:q.a,L:EFA[q.a][0],wait:i===0?fr_(0,3):fr_(6,14),on:false}));
+ for(let i=0;i<2;i++)S.w.push({big:0,a:"slender_38",L:EFA.slender_38[0],wait:fr_(1,6)+i*4,on:false});
  for(let i=0;i<46;i++)S.r.push({x:fr_(0,195),y:fr_(-10,200),vy:fr_(55,85),gy:fr_(110,212),a:fr_(.12,.26)});
  for(const d of EFDRIP)S.dr.push({x:d[0],y:d[1],t:fr_(0,3),st:0,yy:d[1],per:fr_(1.6,4.5)});
  for(let i=0;i<5;i++)S.rp.push({on:false});
  return S;}
-function efStart(w,first){const step=.07*w.L;w.step=step;w.per=step/w.q.v;w.n=0;w.wait=0;
- if(w.q.small){                                                /* 15:17 (Sam): small worms come out and cross between holes */
-  const H=w.q.hx.map(x=>(x-w.q.p0[0])/w.ux),n=H.length;let i=Math.floor(Math.random()*n),j=Math.floor(Math.random()*(n-1));if(j>=i)j++;
-  if(n>2&&Math.abs(i-j)>1&&Math.random()<.6)j=i+(j>i?1:-1);   /* mostly to the next hole along */
-  w.uA=H[i];w.uB=H[j];w.dir=w.uB>w.uA?1:-1;w.h0=w.uA;w.span=Math.abs(w.uB-w.uA)+w.L+2;
-  w.c=first?Math.random()*w.span/step:0;return;}
- w.dir=Math.random()<.5?1:-1;
- const lo=-12,hi=w.D+12+w.L;                                  /* head travel span along the tunnel */
- w.h0=w.dir>0?lo:w.D-lo;w.c=first?Math.random()*hi/step:0;w.span=hi;}
+function efGo(S,w){const step=.07*w.L;w.step=step;w.c=0;w.on=true;w.ph=Math.random()*16;
+ if(w.big){const q=w.q,dx=q.p1[0]-q.p0[0],dy=q.p1[1]-q.p0[1],D=Math.hypot(dx,dy);w.p0=q.p0;w.ux=dx/D;w.uy=dy/D;w.ang=Math.atan2(dy,dx);
+  w.per=step/q.v;w.dir=Math.random()<.5?1:-1;const lo=-12;w.h0=w.dir>0?lo:D-lo;w.span=D+24+w.L;w.mode="tunnel";return true;}
+ const busy=S.w.filter(o=>!o.big&&o.on&&o!==w).map(o=>o.r);
+ const free=EFSM.map((r,i)=>i).filter(i=>!busy.includes(i));if(!free.length)return false;
+ const ri=free[Math.floor(Math.random()*free.length)],R=EFSM[ri];w.r=ri;w.per=step/fr_(1.8,2.3);
+ let A=EFH[R[0]],B;
+ if(R[1]){B=EFH[R[1]];if(Math.random()<.5){const t=A;A=B;B=t;}w.mode="cross";}
+ else{const sgn=Math.random()<.5?1:-1;B=[A[0]+sgn*16,A[1]+.5];w.mode="peek";w.hold=fr_(1,2.5);}
+ const dx=B[0]-A[0],dy=B[1]-A[1],D=Math.hypot(dx,dy);w.p0=A;w.ux=dx/D;w.uy=dy/D;w.ang=Math.atan2(dy,dx);w.dir=1;w.h0=0;w.D=D;
+ w.span=w.mode==="cross"?D+w.L+2:D;w.back=false;
+ w.vis={l:Math.min(A[0],B[0])-(w.mode==="cross"?0:1),r:Math.max(A[0],B[0])+1,t:Math.min(A[1],B[1])-6,b:Math.max(A[1],B[1])+6};
+ return true;}
 function efTick(c,dt,calm){const S=SIG.ef,ok=im=>im.complete&&im.naturalWidth;
  if(!EFL){EFL=document.createElement("canvas");EFL.width=195;EFL.height=215;}
  const x=EFL.getContext("2d");x.imageSmoothingEnabled=false;x.globalCompositeOperation="source-over";x.clearRect(0,0,195,215);
- const ease=t=>t*t*(3-2*t);
+ const ease=t=>t*t*(3-2*t),active=S.w.filter(o=>o.on).length,draws=[];
  for(const w of S.w){
-  if(w.wait>0){if(!calm)w.wait-=dt;if(w.wait<=0)efStart(w,false);continue;}
-  if(!calm)w.c+=dt/w.per;                                       /* cycles done */
-  const n=Math.floor(w.c),qq=w.c-n,eh=ease(Math.min(1,qq*2)),et=ease(Math.max(0,qq*2-1));
-  const head=(n+eh)*w.step,tail=(n+et)*w.step;                  /* distance moved by head and by tail */
-  const len=w.L*(1-.07)+(head-tail);                            /* bunches to 93%, stretches back to full */
-  if(w.q.small?head>w.span:tail>w.span+w.L){w.wait=w.q.small?fr_(1.5,5):fr_(1,4);w.vis=null;continue;}
-  const hp=w.h0+w.dir*head,hx=w.q.p0[0]+w.ux*hp,hy=w.q.p0[1]+w.uy*hp;
-  const a=EFA[w.q.a],im=EFI[w.q.a];if(!ok(im))continue;
-  const f=Math.floor((calm?0:w.ph)+ (calm?0:(head+tail)*.6))%16;
-  const dw=g=>{g.save();g.translate(hx,hy);g.rotate(w.ang);if(w.dir<0)g.scale(-1,1);g.scale(len/w.L,1);
+  if(!w.on){if(!calm)w.wait-=dt;if(w.wait<=0&&active<EFMAX&&!efGo(S,w))w.wait=fr_(1,3);continue;}
+  if(!calm)w.c+=dt/w.per;
+  const n=Math.floor(w.c),qq=w.c-n,e1=ease(Math.min(1,qq*2)),e2=ease(Math.max(0,qq*2-1));
+  let head,len;
+  if(!w.back){head=(n+e1)*w.step;len=w.L*.93+(e1-e2)*w.step;
+   if(head>=w.span){if(w.mode==="peek"){w.hold-=calm?0:dt;head=w.span;len=w.L*.93;if(w.hold<=0){w.back=true;w.c=0;}}
+    else{w.on=false;w.wait=w.big?fr_(5,14):fr_(3,9);continue;}}}
+  else{head=w.span-(n+e2)*w.step;len=w.L*.93+(e1-e2)*w.step;     /* backing in: the tail leads, the head follows */
+   if(head<=-2){w.on=false;w.wait=fr_(3,9);continue;}}
+  const hp=w.h0+w.dir*head,hx=w.p0[0]+w.ux*hp,hy=w.p0[1]+w.uy*hp,a=EFA[w.a],im=EFI[w.a];if(!ok(im))continue;
+  const f=Math.floor(w.ph+(calm?0:w.c*w.step*.6))%16;
+  const fl=w.dir<0||w.ux<0,ang=w.ux<0?w.ang-Math.PI:w.ang;     /* mirror, never turn a worm upside down */
+  const dw=g=>{g.save();g.translate(hx,hy);g.rotate(ang);if(fl)g.scale(-1,1);g.scale(len/w.L,1);
    g.drawImage(im,f*(a[0]+1),0,a[0],a[1],-a[0],-a[3],a[0],a[1]);g.restore();};
-  dw(x);                                                        /* seen in the tunnel mouths */
-  if(w.q.small){const xa=w.q.p0[0]+w.ux*w.uA,xb=w.q.p0[0]+w.ux*w.uB;w.vis={l:Math.min(xa,xb),r:Math.max(xa,xb),y:hy,dw};}else w.vis=null;}
+  dw(x);if(!w.big)draws.push([w,dw]);}
  if(ok(EFMASK)){x.globalCompositeOperation="destination-in";x.drawImage(EFMASK,0,0);x.globalCompositeOperation="source-over";}
  c.globalAlpha=1;c.drawImage(EFL,0,0);
- /* small worms out in the open, between the centres of the two holes they're travelling between */
- for(const w of S.w)if(w.vis&&w.wait<=0){const v=w.vis;c.save();c.beginPath();c.rect(Math.round(v.l),Math.round(v.y-8),Math.max(1,Math.round(v.r-v.l)),16);c.clip();c.globalAlpha=1;v.dw(c);c.restore();}
+ /* small worms out in the open, between the two holes (or just outside the one they peek from) */
+ for(const [w,dw] of draws){const v=w.vis;c.save();c.beginPath();c.rect(Math.round(v.l),Math.round(v.t),Math.max(1,Math.round(v.r-v.l)),Math.round(v.b-v.t));c.clip();c.globalAlpha=1;dw(c);c.restore();}
+ /* shadow inside and around the tunnel mouths, over the worms */
+ if(ok(EFSH)){c.globalAlpha=1;c.drawImage(EFSH,0,0);}
  const R=(px,py,ww,hh,col,al)=>{c.globalAlpha=al;c.fillStyle=col;c.fillRect(Math.round(px),Math.round(py),ww,hh);};
  /* low mist along the wall foot */
  if(!calm){S.ms-=dt;if(S.ms<=0&&S.mi.length<8){S.ms=fr_(2,4);S.mi.push({x:fr_(-30,170),y:fr_(104,116),vx:fr_(1.5,3.5)*(Math.random()<.5?-1:1),t:0,l:fr_(12,18),fi:Math.floor(Math.random()*4),pk:fr_(.14,.24),fl:Math.random()<.5});}}
