@@ -4979,7 +4979,7 @@ const ACH=[
  /* 26 Dec (Sam): court unlocks as achievements. Bonsai River is the first court: beat Stop 1 on Hoop Mountain. */
  ["Courts",(()=>{const CS=window.HM_COURTSTOP||{},VN=(typeof VNAME!=="undefined"&&VNAME)||{},L=[];
    for(const v of Object.keys(CS).sort((x,y)=>CS[x][0]-CS[y][0])){if(v==="eddy")continue;const [n,id]=CS[v],who=(byId[id]&&byId[id].name)||"the challenger";
-    L.push(["court_"+v,"Unlocked "+(VN[v]||v),n===1?"Beat Stop 1 on Hoop Mountain.":"Beat "+who+" (Stop "+n+") on Hoop Mountain.",MTN,n,{coins:25}]);}
+    L.push(["court_"+v,"Win at "+(VN[v]||v),"Beat Stop "+n+" on Hoop Mountain.",MTN,n,{coins:25}]); /* Sam 26 Dec: named after the location; no challenger names, so nothing is spoiled */}
    return L})()],
  /* 25 Dec (Sam): exotics. Names, targets and rewards are Claude's picks, not approved. */
  ["Exotics",[["ex_bank3","Glass Act","Make 3 bank shots in one game.",()=>cc("bank3"),1,{coins:150}],["ex_bank25","Bank Manager","Make 25 bank shots.",()=>cc("bankT"),25,{coins:300}],
