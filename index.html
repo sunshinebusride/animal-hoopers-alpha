@@ -175,13 +175,11 @@ html body.playing .tl.cdn::after{background:#6b0f24}
 html body.playing .tl.ghost{cursor:default}
 @keyframes actvpop{0%{transform:scale(1.25)}60%{transform:scale(.96)}100%{transform:scale(1)}}
 @keyframes actvlab{50%{background:#ff9d2e;box-shadow:0 0 6px #ffb347}}
-/* floating READY */
-html body.playing #acts{position:relative}
-html body.playing #acts button.rdyf{position:absolute!important;right:10px;bottom:10px;z-index:30;width:132px!important;height:45px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;cursor:pointer;flex:none!important}
-html body.playing #acts button.rdyf:disabled{filter:none!important;opacity:1!important;cursor:default}
-html body.playing #acts .rdys{position:absolute;left:50%;top:50%;width:168px;height:89px;transform:translate(-50%,-50%);background:url(ico/ready.webp) 0 0/600% 100% no-repeat;background-position:calc(var(--f,0) * 20%) 0;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 4px 0 #0009)}
-html body.playing #acts button.rdyf:focus-visible{outline:2px solid #3fdcd0;outline-offset:3px}
-html body.playing #acts:has(.rdyf) .row.hand{padding-right:146px!important;box-sizing:border-box}
+/* floating READY: bottom-right corner of the court */
+html body.playing #stage button.rdyf{position:absolute!important;right:26px;bottom:30px;z-index:9000;width:132px!important;height:45px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;cursor:pointer;flex:none!important}
+html body.playing #stage button.rdyf:disabled{filter:none!important;opacity:1!important;cursor:default}
+html body.playing #stage .rdys{position:absolute;left:50%;top:50%;width:168px;height:89px;transform:translate(-50%,-50%);background:url(ico/ready.webp) 0 0/600% 100% no-repeat;background-position:calc(var(--f,0) * 20%) 0;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 4px 0 #0009)}
+html body.playing #stage button.rdyf:focus-visible{outline:2px solid #3fdcd0;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){html body.playing .tl.actv,html body.playing .tl.actv::after{animation:none!important}}
 
 /* ability description: small tooltip by the tile instead of a full-panel cover */
@@ -3601,7 +3599,7 @@ function readyBtn(fn){const b=document.createElement("button");b.type="button";b
  const sp=document.createElement("span");sp.className="rdys";sp.setAttribute("aria-hidden","true");b.appendChild(sp);let busy=false;
  const fr=n=>sp.style.setProperty("--f",n);fr(0);
  b.onpointerenter=()=>{if(!busy)fr(1)};b.onpointerleave=()=>{if(!busy)fr(0)};b.onfocus=()=>{if(!busy)fr(1)};b.onblur=()=>{if(!busy)fr(0)};
- b.onclick=()=>{if(busy)return;busy=true;b.disabled=true;if(calm||FAST){fn();return}let k=0;const step=()=>{if(k<4){fr(2+k);setTimeout(step,RDY_MS[k]);k++}else{fn()}};step()};
+ b.onclick=()=>{if(busy)return;busy=true;b.disabled=true;if(calm||FAST){b.remove();fn();return}let k=0;const step=()=>{if(k<4){fr(2+k);setTimeout(step,RDY_MS[k]);k++}else{b.remove();fn()}};step()};
  return b;}
 function btn(label,sub,fn,cls){const b=document.createElement("button");b.innerHTML=label+(sub?`<small>${sub}</small>`:"");if(cls)b.className=cls;b.onclick=fn;return b;}
 function group(title,list,cls){if(!list.length)return;const h=document.createElement("h2");h.textContent=title;const r=document.createElement("div");r.className="row "+(cls||"");r.append(...list);$("acts").append(h,r);}
@@ -3853,7 +3851,7 @@ else for(const c of L){const trapOn=!!(G.q&&G.q.fx.btrap),noScout=!alive(1).some
   const g=coachTile(D[k].name,0,"in effect",D[k].ic,null,true,()=>{},0,"actv ghost");g.dataset.al=coachLiveK(k)?"ACTIVE"+(nn?" · "+nn:""):"PLAYED";g.tabIndex=-1;host.appendChild(g);}}
  if(!hr)$("acts").appendChild(bar);}
 function renderControls(){
- const q=G.q;$("acts").style.opacity=G.phase==="anim"?.45:1;
+ const q=G.q;document.querySelectorAll("#stage .rdyf").forEach(b=>{if(!b.disabled)b.remove()}); /* READY floats on the court (Sam 26 Dec) */$("acts").style.opacity=G.phase==="anim"?.45:1;
  if(G.phase==="anim"){$("rack").classList.add("dim");$("acts").querySelectorAll("button").forEach(b=>b.disabled=true);return;}
  renderRack();document.body.classList.toggle("hasgo",G.phase==="pressure"&&!G.over);
  $("acts").innerHTML="";
@@ -3864,7 +3862,7 @@ function renderControls(){
  if(G.over){const r=document.createElement("div");r.className="row";r.append(btn("Rematch","same teams",start,"go"),btn("Back to courtside","",back));$("acts").append(r);}
  else if(G.phase==="you")hand();
  else if(G.phase==="pressure"){
-  const T=G.t[0],list=[];$("acts").appendChild(readyBtn(()=>{G.phase="cpu";render();cpuStep();after();}));
+  const T=G.t[0],list=[];$("stage").appendChild(readyBtn(()=>{G.phase="cpu";render();cpuStep();after();}));
   document.body.classList.remove("hasgo");hand();
   /* 26 Dec (Sam): no middle bar. Double teams live in the coach bar as tiles; the one you sent gets the ACTIVE frame. */
   {const hr=$("acts").querySelector(".row.hand");if(hr){const dOK=canDouble(0)&&T.e>=2;
