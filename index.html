@@ -2619,10 +2619,12 @@ function showResult(rec,pr){
   else{lg.textContent="COULD NOT SAVE: "+(x.err||"unknown error").slice(0,60);lg.className="warn";}});
  const bt=document.createElement("div");bt.id="rbtn";
  const mk=(t,f,cl)=>{const b=document.createElement("button");b.textContent=t;if(cl)b.className=cl;b.onclick=f;bt.appendChild(b);};
- mk("REMATCH",()=>{resClose();start();},"pri");
- mk("COURTSIDE",()=>{resClose();back();});
- if(window.HDX_ACCT&&HDX_ACCT.openStats)mk("MY STATS",()=>{resClose();back();HDX_ACCT.openStats();});
- if(window.HM&&HM.on)mk("THE MOUNTAIN",()=>{resClose();back();HM_OPEN();},"pri");
+ /* 27 Dec (Sam): no rematch after a loss and no trip back to the spinner. Story games return to the mountain; the main menu is always there */
+ const story=!!(window.HM&&HM.on);
+ if(story)mk("THE MOUNTAIN",()=>{resClose();back();},"pri");
+ if(win&&!story)mk("REMATCH",()=>{resClose();start();},"pri");
+ mk("MAIN MENU",()=>{resClose();backMenu();},story?"":"pri");
+ if(window.HDX_ACCT&&HDX_ACCT.openStats)mk("MY STATS",()=>{resClose();backMenu();HDX_ACCT.openStats();});
  mk("VIEW COURT",resClose);
  pan.appendChild(bt);
  r.onclick=e=>{if(!e.target.closest("button"))r.classList.add("skip");};
@@ -4225,7 +4227,9 @@ function renderControls(){
    const t=coachTile(CARDS[k][0],CARDS[k][1],CARDS[k][3],CIC[k],null,ok,fn,hc[k]>1?hc[k]:0);t.dataset.nm=CARDS[k][0].toUpperCase();t._hk={k,ok,fn,n:hc[k],cost:CARDS[k][1],desc:CARDS[k][3]};g.append(t);}}
   {const seen={};for(const k of (G.q.pl0||[])){if(seen[k]||!CARDS[k])continue;seen[k]=1;const inst=k==="wind"||k==="drink"||k==="glass";if(!inst&&!G.q.fx[k])continue;const t=coachTile(CARDS[k][0],0,"in effect",CIC[k],null,true,()=>{},0,"actv ghost");t.dataset.al=inst?"PLAYED":"ACTIVE";t.dataset.nm=CARDS[k][0].toUpperCase();t.tabIndex=-1;g.append(t);}}
   const h=document.createElement("h2");h.textContent=`Your hand, ${T.e} energy`;$("acts").append(h,g);};
- if(G.over){const r=document.createElement("div");r.className="row";r.append(btn("Rematch","same teams",start,"go"),btn("Back to courtside","",back));$("acts").append(r);}
+ if(G.over){const r=document.createElement("div");r.className="row";const story=!!(window.HM&&HM.on),won=G.t[0].score>G.t[1].score;
+   if(story)r.append(btn("The mountain","back to the climb",back,"go"));else if(won)r.append(btn("Rematch","same teams",start,"go"));
+   r.append(btn("Main menu","",backMenu,story?"":"go"));$("acts").append(r);}
  else if(G.phase==="you")hand();
  else if(G.phase==="pressure"){
   const T=G.t[0],list=[];$("stage").appendChild(readyBtn(()=>{G.phase="cpu";render();cpuStep();after();}));
@@ -4433,7 +4437,10 @@ function setup(){
  }
  update();paintInfo();
 }
-function back(){MUSIC.stop();gen++;Q=[];G=null;R.ready=false;$("game").hidden=true;$("setup").hidden=false;document.body.classList.remove("playing");setup();scrollTo(0,0);}
+function back(){MUSIC.stop();gen++;Q=[];G=null;R.ready=false;$("game").hidden=true;$("setup").hidden=false;document.body.classList.remove("playing");setup();scrollTo(0,0);
+ /* 27 Dec (Sam): leaving a game never lands on the spinner. Story games go back to the mountain, everything else to the main menu */
+ try{if(window.HM&&HM.on&&window.HM_OPEN){$("setup").hidden=true;HM_OPEN();}else if($("modes")){$("setup").hidden=true;$("modes").hidden=false;scrollTo(0,0);}}catch(e){}}
+function backMenu(){if(window.HM)HM.on=false;back();}
 let armed=false;
 {const qr=$("quit").parentNode;$("game").appendChild(qr);}
 $("quit").onclick=e=>{const b=e.currentTarget;if(!armed&&G&&!G.over){armed=true;b.textContent="Tap again to leave this game";setTimeout(()=>{armed=false;b.textContent="Back to courtside"},3000);return;}armed=false;b.textContent="Back to courtside";back();};
