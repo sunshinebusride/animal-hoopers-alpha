@@ -2266,7 +2266,8 @@ function doJab(t){const q=G.q,h=q.h,a=P(t,h);G.t[t].e-=JS.cost;q.setUsed=true;ti
  else{log(`${a.c.short} jabs but the defender stays home.`);}}
 function doPump(t){const q=G.q,h=q.h,a=P(t,h);G.t[t].e-=PF.cost;q.setUsed=true;tire(t,2);
  if(openingCheck()||moveCheck(t,"pump fake"))return;
- if(rnd(pumpPct(t))){q.pump=h;ev({k:"pop",text:"BIT ON IT",bad:t===1,short:true});log(a.c.s>=4?`${a.c.short} pumps and the defender bites. Space.`:`${a.c.short} pumps. Nobody is scared of that shot.`);}
+ const pok=rnd(pumpPct(t));ev({k:"pump",who:[t,h],di:defIdx(t,h),ok:pok});
+ if(pok){q.pump=h;ev({k:"pop",text:"BIT ON IT",bad:t===1,short:true});log(a.c.s>=4?`${a.c.short} pumps and the defender bites. Space.`:`${a.c.short} pumps. Nobody is scared of that shot.`);}
  else{log(`${a.c.short} pump fakes but the defender stays home.`);}}
 function doBump(t){const q=G.q,h=q.h,a=P(t,h);G.t[t].e-=BP.cost;q.setUsed=true;tire(t,3);
  if(openingCheck()||moveCheck(t,"bump"))return;
@@ -2694,6 +2695,7 @@ function poseFor(a,now){
  if(a.pose)return a.pose;
  if(calling(a)&&!a.moving)return !calm&&Math.floor(now/420)%2?"jump":"catch";
  if(a.moving&&!calm){if(R.ball.held===a&&hasF(a,"dribble_run_a"))return["dribble_run_a","dribble_run_b","dribble_run_a","dribble_run_c"][Math.floor(now/100)%4];if(hasF(a,"run_pass_a"))return["run_a","run_pass_a","run_b","run_pass_b"][Math.floor(now/90)%4];return Math.floor(now/120)%2?"run_a":"run_b";}
+ if(R.ball.held===a&&a.t===R.off&&R.dead)return hasF(a,"catch_secure")?"catch_secure":hasF(a,"gather")?"gather":"stance";
  if(R.ball.held===a&&a.t===R.off){const t=Math.abs(Math.sin(now/150));return hasF(a,"dribble_mid")?(t>.7?"dribble_low":t>.3?"dribble_mid":"dribble_high"):(t>.65?"dribble_low":"dribble_high");}
  return a.t===R.off?"stance":(!calm&&hasF(a,"defend_slide")&&Math.sin(now/230+a.i*2.1)>.35?"defend_slide":"defend");
 }
@@ -2742,9 +2744,9 @@ function frame(now){
  }
  const b=R.ball;let bx=b.x,by=b.y;
  if(b.held){const h=b.held,hp=handPos(h);bx=hp.x;by=hp.y;
-  if(!calm&&!h.pose&&h.z<8){const dp=dribPts(h),u=Math.abs(Math.sin(now/150));if(dp){bx=dp.x;by=dp.hy+(dp.fy-dp.hy)*u;}else by=hp.y+(h.y-8-hp.y)*u;}
+  if(!calm&&!h.pose&&!R.dead&&h.z<8){const dp=dribPts(h),u=Math.abs(Math.sin(now/150));if(dp){bx=dp.x;by=dp.hy+(dp.fy-dp.hy)*u;}else by=hp.y+(h.y-8-hp.y)*u;}
   b.x=bx;b.y=by;}
- const drb=!!(b.held&&!calm&&!b.held.pose&&b.held.z<8);
+ const drb=!!(b.held&&!calm&&!b.held.pose&&!R.dead&&b.held.z<8);
  if(b.held&&!b.lock){const dts=Math.min(.05,Math.max(0,(now-(b.t||now))/1000));b.r+=(drb?150:22)*dts*(b.held.face||1);b.du=drb?Math.abs(Math.sin(now/150)):0;}
  const flex=ballFlex(now,drb);drawBall(b.r);
  const bs=$("bball").style;bs.left=pct(bx-9.8,W);bs.top=pct(by-9.8,H);bs.zIndex=b.held?Math.round(b.held.y)+1:800;bs.transform=flex;bs.visibility=b.held&&b.held.shown==='gather'&&b.held.c.id==='abyss'?'hidden':'visible';
@@ -2842,7 +2844,7 @@ function popText(text,bad){const p=$("pop"),blue=!bad&&/SET|OPEN|BEAUTIFUL|READY
 async function playQueue(g){
  while(Q.length){
   if(g!==gen)return;
-  const e=Q.shift(),b=R.ball;
+  const e=Q.shift(),b=R.ball;if(e.k!=="set"&&e.k!=="pop"&&e.k!=="jab"&&e.k!=="pump")R.dead=false;
   document.querySelectorAll(".tag").forEach(t=>t.innerHTML="");
   for(const a of R.act){a.pose=null;a.moving=false;}
   if(e.k==="pop"){popText(e.text,e.bad);await sleep(e.short?380:560);}
@@ -2850,7 +2852,7 @@ async function playQueue(g){
    R.off=e.off;R.h=e.h;const h=A(e.off,e.h);
    const moving=spots(e.off,e.h);
    if(b.held!==h){const s=OFF[e.h];await fly({x:s.x+17,y:s.y-50},360,36);if(g!==gen)return;b.held=h;}
-   await moving;
+   await moving;R.dead=!!SOLO; /* 29 Dec (Sam): a 1v1 possession starts with no live dribble, so he can jab or pump first */
   }
   else if(e.k==="pass"){
    const from=A(...e.from),to=A(...e.to);from.pose="pass";b.held=from;await jump(from,5,170);
@@ -2909,7 +2911,29 @@ async function playQueue(g){
    const pa=A(e.off,e.i),pd=A(1-e.off,e.i);popText("POST UP",e.off===1);
    await Promise.all([move(pa,RIM.x-48,302,420),move(pd,RIM.x-22,308,420)]);await sleep(200);
   }
-  else if(e.k==="jab"||e.k==="bump"){ /* 19 Dec (Sam): fake step at the defender; jab backpedals him a touch on success, bump knocks him back ~30 cm (a nudge if it's a foul). 1 m is about 44 court units. */
+  else if(e.k==="jab"){ /* 29 Dec (Sam): jab step. Ball held, back foot planted: a short step and a lean at his man, then back. Plays whether it works or not; his man backpedals a touch if it does. Then the dribble is live. */
+   const a=A(...e.who),d=A(1-e.who[0],e.di);
+   if(a&&d){const ax=a.x,dx0=d.x,sx=Math.sign(dx0-ax)||1,af=a.face,df=d.face,t0=a.tilt||0;
+    a.face=sx;d.face=-sx;a.pose=["catch_secure","gather","shot_load"].find(f=>hasF(a,f))||null;
+    await tween(170,k=>{const q=ease(k);a.x=ax+sx*5*q;a.tilt=t0+sx*9*q;});
+    if(e.ok){if(hasF(d,"defend_slide"))d.pose="defend_slide";await tween(220,k=>{const q=ease(k);d.x=dx0+sx*7*q;});}else await sleep(170);
+    await tween(200,k=>{const q=ease(k);a.x=ax+sx*5*(1-q);a.tilt=t0+sx*9*(1-q);});
+    a.tilt=t0;a.pose=null;d.pose=null;a.face=af;d.face=df;}
+   R.dead=false;
+  }
+  else if(e.k==="pump"){ /* 29 Dec (Sam): pump fake = the start of his jump shot (load, ball up to the set point), no jump. His man leaves his feet if he bites. Then the dribble is live. */
+   const a=A(...e.who),d=A(1-e.who[0],e.di);
+   if(a&&d){const sx=Math.sign(d.x-a.x)||1,af=a.face,df=d.face;a.face=sx;d.face=-sx;
+    if(hasF(a,"shot_load"))a.pose="shot_load";await sleep(150);
+    if(hasF(a,"shot_set"))a.pose="shot_set";
+    await sleep(170);
+    if(e.ok){d.pose=hasF(d,"jump")?"jump":null;await tween(330,k=>{d.z=Math.sin(k*Math.PI)*15;});}else await sleep(240);
+    d.z=0;await sleep(120);
+    a.pose=hasF(a,"gather")?"gather":null;await sleep(110);
+    a.pose=null;d.pose=null;a.face=af;d.face=df;}
+   R.dead=false;
+  }
+  else if(e.k==="bump"){ /* 19 Dec (Sam): fake step at the defender; jab backpedals him a touch on success, bump knocks him back ~30 cm (a nudge if it's a foul). 1 m is about 44 court units. */
    const a=A(...e.who),d=A(1-e.who[0],e.di);
    if(a&&d){const ax=a.x,ay=a.y,dx0=d.x,dy0=d.y,sx=Math.sign(dx0-ax)||1,bump=e.k==="bump",af=a.face,df=d.face;
     const fr=["dribble_low","gather","catch_secure","run_a"].find(f=>hasF(a,f));a.face=sx;d.face=-sx;if(fr)a.pose=fr;
