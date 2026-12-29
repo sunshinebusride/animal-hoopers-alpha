@@ -3025,7 +3025,7 @@ async function shotAnim(e,g){
    await Promise.all([jump(a,40,560),e.open?sleep(1):jump(d,30,500),tween(900,k=>{const p=Math.pow(k,.62);b.x=bx0+(RIM.x-bx0)*k;b.y=by0+(RIM.y-6-by0)*k-Math.sin(p*Math.PI)*arc;b.r=(b.r||0)-0.6;})]);
    if(hasF(a,"landing")){a.pose="landing";d.pose=null;}
   }else{
-  if(e.blocker){const bl=A(...e.blocker);await move(bl,tx+22,ty+10,220);bl.pose="jump";await Promise.all([jump(a,44,420),jump(bl,66,420),fly({x:tx-60,y:ty-130},300,30)]);return;}
+  if(e.blocker){const bl=A(...e.blocker);await move(bl,tx+22,ty+10,220);bl.pose="jump";const jb=Promise.all([jump(a,44,420),jump(bl,66,420)]);await sleep(90);if(hasF(bl,"layup"))bl.pose="layup"; /* 29 Dec (Sam): flick to the overhead layup pose on contact, a swing at the ball */const fb=fly({x:tx-60,y:ty-130},300,30);await sleep(200);bl.pose="jump";await Promise.all([jb,fb]);return;}
   if(!e.open&&!e.late)d.pose="jump";
   if(e.made&&big){ /* 26 Dec (Sam): a real dunk. Layup takeoff, overhead pose in slow motion, hand meets the rim, he hangs, the rim gives under him, the ball drops through without spin */
    const dj=e.open?sleep(1):e.late?sleep(e.goodLate?130:230).then(()=>{d.pose="jump";return jump(d,e.goodLate?40:26,e.goodLate?460:360);}):jump(d,36,500);
@@ -3051,7 +3051,7 @@ async function shotAnim(e,g){
   if(!e.open&&!e.blocker){if(e.late){sleep(e.goodLate?110:200).then(()=>{d.pose="jump";jump(d,e.goodLate?34:22,e.goodLate?440:360);});}else{d.pose="jump";jump(d,28,480);}}
   await sleep(220);
   if(hasF(a,"follow_through"))a.pose="follow_through";
-  if(e.blocker){const bl=A(...e.blocker);bl.pose="jump";await jump(bl,50,320);await fly({x:a.x-20,y:a.y-120},260,20);return;}
+  if(e.blocker){const bl=A(...e.blocker);bl.pose="jump";const jb=jump(bl,50,320);await sleep(210);if(hasF(bl,"layup"))bl.pose="layup"; /* 29 Dec (Sam): swing at the ball on contact */await jb;const fb=fly({x:a.x-20,y:a.y-120},260,20);await sleep(170);bl.pose="jump";await fb;return;}
   const hp=handPos(a),dist=Math.hypot(RIM.x-hp.x,RIM.y-hp.y);
   if(e.bank){ /* 20 Dec (Sam): Bank's Open goes off the glass. It kisses the square on the backboard (up and right of the rim), then drops to the rim */
    const gx=RIM.x+26,gy=RIM.y-34,gd=Math.hypot(gx-hp.x,gy-hp.y);
