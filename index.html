@@ -2852,7 +2852,7 @@ async function playQueue(g){
    R.off=e.off;R.h=e.h;const h=A(e.off,e.h);
    const moving=spots(e.off,e.h);
    if(b.held!==h){const s=OFF[e.h];await fly({x:s.x+17,y:s.y-50},360,36);if(g!==gen)return;b.held=h;}
-   await moving;R.dead=!!SOLO; /* 29 Dec (Sam): a 1v1 possession starts with no live dribble, so he can jab or pump first */
+   await moving;R.dead=false; /* 29 Dec (Sam): dead-ball start tried and dropped (looked janky standing still); he dribbles between moves, and holds the ball only during the jab or pump itself */
   }
   else if(e.k==="pass"){
    const from=A(...e.from),to=A(...e.to);from.pose="pass";b.held=from;await jump(from,5,170);
