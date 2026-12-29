@@ -4974,7 +4974,15 @@ function close(){if(ride){cancelAnimationFrame(ride.raf);ride=null;}document.get
 window.HM_OPEN=open;
 window.HM_RESULT=win=>{const H=window.HM;if(!H.on)return;if(win&&H.stop===cleared+1){cleared++;save();setTimeout(()=>{try{window.HDX_COURTLOCK&&HDX_COURTLOCK()}catch(e){}},50);}};
 /* difficulty: only the CPU changes. d=1 is today's game (hard). */
-const _odds=odds;odds=function(off,i,type){let v=_odds(off,i,type);if(window.HM.on&&off===1&&typeof v==="number")v=Math.max(3,v-Math.round(18*(1-window.HM.d)));return v};
+/* 29 Dec (Sam): new-player safety net. Over the first 20 stops the challenger is scaled to the average power of the
+   hoopers in your collection: power = stat total + a tier bump. If he outclasses your collection, your shots go up and his
+   come down, fading to nothing by stop 21. A collection as strong as him gets no help. Numbers are Claude's picks. */
+const TIERW={Standard:0,Rare:2,Epic:4,Legend:6,Mythic:8},RK={bias:2.5,per:4,cap:20,cpu:2,cpuCap:12,stops:20};
+const hpow=id=>{const c=C[id];if(!c)return 0;return c.s+c.dr+c.df+c.h+c.b+((typeof TIER!=="undefined"&&TIERW[TIER[id]])||0)};
+const collPow=()=>{let own=[];try{own=[...new Set(window.HDX_ACCT.owned())].filter(id=>C[id])}catch(e){}if(!own.length)return null;return own.reduce((a,id)=>a+hpow(id),0)/own.length};
+const rookieGap=()=>{const H=window.HM;if(!H.on||!H.foe||!(H.stop>=1))return 0;const f=Math.max(0,(RK.stops+1-H.stop)/RK.stops);if(!f)return 0;const cp=collPow();if(cp===null)return 0;return Math.max(0,hpow(H.foe)+RK.bias-cp)*f};
+window.HM_ROOKIE=()=>({gap:rookieGap(),coll:collPow(),foe:window.HM.foe?hpow(window.HM.foe):null});
+const _odds=odds;odds=function(off,i,type){let v=_odds(off,i,type);if(window.HM.on&&typeof v==="number"){if(off===1)v=Math.max(3,v-Math.round(18*(1-window.HM.d)));const g=rookieGap();if(g>0){if(off===0)v=Math.min(95,v+Math.round(Math.min(RK.cap,RK.per*g)));else v=Math.max(3,v-Math.round(Math.min(RK.cpuCap,RK.cpu*g)));}}return v};
 const _mr=moveRisk;moveRisk=function(off){let r=_mr(off);if(window.HM.on&&off===0&&typeof r==="number")r=Math.round(r*(.35+.65*window.HM.d));return r};
 window.HM_RESET=()=>{cleared=0;save();picked=new Set();savePk()};
 })();
